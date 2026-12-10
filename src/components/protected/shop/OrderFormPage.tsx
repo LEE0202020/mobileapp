@@ -5,20 +5,22 @@ import ProductImage from "@/components/common/shop/ProductImage";
 import ShopHeader from "@/components/common/shop/ShopHeader";
 import ShopLayout from "@/components/common/shop/ShopLayout";
 import StepIndicator from "@/components/common/shop/StepIndicator";
+import PaymentSection from "@/components/protected/shop/PaymentSection";
 import { getCategoryLabel } from "@/enums/shop/category.enum";
 import { ButtonSizeEnum } from "@/enums/shop/common.enum";
-import { OrderStepEnum } from "@/enums/shop/order.enum";
+import { OrderStepEnum, PAYMENT_METHOD_LABEL, PaymentMethodEnum } from "@/enums/shop/order.enum";
 import { useCart } from "@/hooks/shop-cart/useCart";
 import { useCoupons } from "@/hooks/shop-cart/useCoupons";
-import { useAddresses, useCreateOrder } from "@/hooks/shop-cart/useOrders";
+import { useAddresses } from "@/hooks/shop-cart/useOrders";
 import { calcCouponDiscount, calcPriceSummary } from "@/lib/price";
 import { formatWon } from "@/lib/shop/shopFormat";
 import { SHOP_ROUTE } from "@/lib/shop/shopRoutes";
 import { cn } from "@/lib/utils";
+import { useShopPaymentStore } from "@/stores/shop/useShopPaymentStore";
 import { CouponTypeEnum } from "@/enums/shop/coupon.enum";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
 // 글자 입력 한 칸 (이름표 + 입력창)
 function Field({ label, ...props }: { label: string } & React.ComponentProps<typeof TextInput>) {
@@ -30,7 +32,7 @@ function Field({ label, ...props }: { label: string } & React.ComponentProps<typ
     );
 }
 
-// 주문서 작성: 배송지 → 주문 상품 → 쿠폰 → 금액 → 동의 → 주문 접수
+// 주문서 작성: 배송지 → 주문 상품 → 쿠폰 → 금액 → 동의 → 결제 페이지
 export default function OrderFormPage() {
     const { cartItemIds } = useLocalSearchParams<{ cartItemIds?: string }>();
     const ids = (cartItemIds ?? "").split(",").map(Number).filter(Boolean);
@@ -47,7 +49,10 @@ export default function OrderFormPage() {
     const [pickedCouponId, setPickedCouponId] = useState<number | null | undefined>(undefined);
     const couponId = pickedCouponId === undefined ? (best?.id ?? null) : pickedCouponId;
     const coupon = usable.find(({ id }) => id === couponId);
-    const summary = calcPriceSummary(items.filter(({ id }) => ids.includes(id)), coupon ? discountOf(coupon) : 0);
+    const priced = calcPriceSummary(items.filter(({ id }) => ids.includes(id)), coupon ? discountOf(coupon) : 0);
+    // 100% 쿠폰은 배송비까지 무료입니다. (백엔드 is_full_free_coupon 과 같은 기준)
+    const isFullFree = coupon?.type === CouponTypeEnum.PERCENT && coupon.value === 100;
+    const summary = isFullFree ? { ...priced, shippingFee: 0, total: 0, expectedPoint: 0 } : priced;
 
     // 배송지: 직접 고치지 않은 칸은 기본 배송지 값을 보여 줍니다.
     const { data: addresses } = useAddresses();
@@ -62,25 +67,25 @@ export default function OrderFormPage() {
 
     const [agreeTerms, setAgreeTerms] = useState(false);
     const [agreePrivacy, setAgreePrivacy] = useState(false);
-    const createOrder = useCreateOrder();
+    const setPendingPayment = useShopPaymentStore((state) => state.setPending);
+    const [method, setMethod] = useState(PaymentMethodEnum.CARD);
     const ready = orderItems.length > 0 && !!name.trim() && !!phone.trim() && !!address.trim() && agreeTerms && agreePrivacy;
 
-    // 주문을 만듭니다. 결제 승인은 아직 연결되지 않아 결제 대기 상태로 접수됩니다.
-    const submit = () => {
-        createOrder.mutate(
-            {
+    // 주문 내용을 담아 결제 페이지로 이동합니다.
+    const pay = () => {
+        const first = orderItems[0].product.name;
+        setPendingPayment({
+            order: {
                 items: orderItems.map(({ product, quantity, option }) => ({ productId: product.id, quantity, option })),
                 recipientName: name.trim(), recipientPhone: phone.trim(), shippingAddress: address.trim(),
                 shippingRequest: request.trim() || undefined, userCouponId: coupon?.id,
             },
-            {
-                onSuccess: (order) => {
-                    Alert.alert("주문이 접수되었어요", "결제 연동은 준비 중이라 결제 대기 상태로 접수됐어요.");
-                    router.replace(SHOP_ROUTE.orderDetail(order.id));
-                },
-                onError: (error) => Alert.alert("주문하지 못했어요", error.message),
-            },
-        );
+            methodLabel: PAYMENT_METHOD_LABEL[method],
+            isDeposit: method === PaymentMethodEnum.VIRTUAL_ACCOUNT,
+            itemName: orderItems.length > 1 ? `${first} 외 ${orderItems.length - 1}건` : first,
+            amount: summary.total,
+        });
+        router.push(SHOP_ROUTE.payment);
     };
 
     return (
@@ -132,9 +137,7 @@ export default function OrderFormPage() {
                     </View>
 
                     <Text accessibilityRole="header" className="mb-[16px] mt-[48px] text-[18px] font-pretendard-bold text-[#284C45]">결제 수단</Text>
-                    <View className="rounded-[28px] bg-[#F5F8F7] px-[24px] py-[24px]">
-                        <Text className="font-pretendard text-[12px] leading-[19px] text-muted">결제 연동을 준비하고 있어요. 지금은 주문만 접수되고, 결제는 연동 후에 진행할 수 있어요.</Text>
-                    </View>
+                    <PaymentSection value={method} onChange={setMethod} />
 
                     <View className="mt-[48px]"><PriceCard title="결제 금액" summary={summary} /></View>
 
@@ -147,8 +150,8 @@ export default function OrderFormPage() {
                         <View className="mt-[16px] flex-row items-center gap-[16px]"><CheckBox checked={agreePrivacy} onChange={() => setAgreePrivacy(!agreePrivacy)} label="개인정보 동의" /><Text className="font-pretendard text-[12px] text-muted">[필수] 개인정보 수집·이용 및 제공 동의</Text></View>
                     </View>
 
-                    <Button size={ButtonSizeEnum.LARGE} fullWidth disabled={!ready || createOrder.isPending} onPress={submit} className="mt-[32px]">
-                        {createOrder.isPending ? "주문 접수 중..." : `${formatWon(summary.total)} 주문하기`}
+                    <Button size={ButtonSizeEnum.LARGE} fullWidth disabled={!ready} onPress={pay} className="mt-[32px]">
+                        {`${formatWon(summary.total)} 결제하기`}
                     </Button>
                 </ScrollView>
             </KeyboardAvoidingView>

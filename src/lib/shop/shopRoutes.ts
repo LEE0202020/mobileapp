@@ -10,6 +10,7 @@ export const SHOP_ROUTE = {
     customer: '/shop/customer' as Href,
     orderHistory: '/shop/order-history' as Href,
     order: (cartItemIds: number[]) => `/shop/order?cartItemIds=${cartItemIds.join(',')}` as Href,
+    payment: '/shop/payment' as Href,
     orderDetail: (orderId: number) => `/shop/order/${orderId}` as Href,
     product: (productId: number) => `/shop/product/${productId}` as Href,
     reviewWrite: (params: { orderItemId: number; name: string; option: string; imageUrl: string | null }) =>

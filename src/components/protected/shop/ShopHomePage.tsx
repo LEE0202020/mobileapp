@@ -3,7 +3,7 @@ import ShopHeader from "@/components/common/shop/ShopHeader";
 import ShopLayout from "@/components/common/shop/ShopLayout";
 import { CategoryEnum } from "@/enums/shop/category.enum";
 import { ProductSortEnum } from "@/enums/shop/product.enum";
-import { useProducts } from "@/hooks/shop-cart/useProducts";
+import { useInfiniteProducts, useProducts } from "@/hooks/shop-cart/useProducts";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
@@ -13,18 +13,19 @@ import HomeProductList from "./HomeProductList";
 
 const isCategory = (value?: string): value is CategoryEnum => Object.values(CategoryEnum).includes(value as CategoryEnum);
 
-// 베이비샵 홈: 소개 → 분류 → 인기 상품 → 이벤트 → 취향대로 목록
+// 베이비샵 홈: 소개 → 분류(고르면 상품 목록) → 인기 상품 → 이벤트
 export default function ShopHomePage() {
     const params = useLocalSearchParams<{ category?: string; keyword?: string }>();
     const scrollRef = useRef<ScrollViewInstance>(null);
     const listY = useRef(0);
     const [searchText, setSearchText] = useState("");
     const [keyword, setKeyword] = useState("");
-    const [category, setCategory] = useState<CategoryEnum>(CategoryEnum.ALL);
+    const [category, setCategory] = useState<CategoryEnum | null>(null); // null: 아직 고르지 않아 목록을 숨깁니다.
 
-    // 홈 데이터: 인기순 10개, 의류 인기 4개, 선물 인기 1개(배너 사진용)
+    // 홈 데이터: 인기순 10개, 의류 인기 4개씩(더보기), 선물 인기 1개(배너 사진용)
     const popular = useProducts({ sort: ProductSortEnum.POPULAR, limit: 10 });
-    const baby = useProducts({ category: CategoryEnum.CLOTHES, sort: ProductSortEnum.POPULAR, limit: 4 });
+    const baby = useInfiniteProducts({ category: CategoryEnum.CLOTHES, sort: ProductSortEnum.POPULAR }, 4);
+    const babyProducts = baby.data?.pages.flatMap((page) => page.items ?? []) ?? [];
     const gift = useProducts({ category: CategoryEnum.GIFT, sort: ProductSortEnum.POPULAR, limit: 1 });
 
     // 상품 목록 위치로 부드럽게 이동
@@ -44,6 +45,7 @@ export default function ShopHomePage() {
         if (params.keyword !== undefined) {
             setKeyword(params.keyword);
             setSearchText(params.keyword);
+            if (!isCategory(params.category)) setCategory(CategoryEnum.ALL);
         }
     }
     // 적용한 뒤 목록 위치로 이동합니다. (화면이 그려진 다음 위치를 알 수 있어 잠깐 기다립니다)
@@ -78,23 +80,27 @@ export default function ShopHomePage() {
                     <Ionicons name="search" size={22} color="#284C45" onPress={submitSearch} accessibilityLabel="검색" />
                 </View>
 
-                <HomeHero onStart={scrollToList} />
+                <HomeHero onStart={() => pickCategory(CategoryEnum.ALL)} />
 
-                <View className="mt-[48px] px-[24px]"><Category active={category} onSelect={pickCategory} /></View>
+                <View className="mt-[48px] px-[24px]"><Category active={category ?? CategoryEnum.ALL} onSelect={pickCategory} /></View>
 
-                <View className="mt-[48px]"><WeekBanner onPress={scrollToList} /></View>
+                {/* 이 위치로 "목록 보기" 이동이 끝납니다. */}
+                <View onLayout={(event) => { listY.current = event.nativeEvent.layout.y; }}>
+                    {category && (
+                        <View className="mt-[40px]">
+                            <HomeProductList category={category} keyword={keyword} onClearKeyword={() => { setKeyword(""); setSearchText(""); }} />
+                        </View>
+                    )}
+                </View>
+
+                <View className="mt-[48px]"><WeekBanner onPress={() => pickCategory(CategoryEnum.ALL)} /></View>
 
                 <View className="mt-[64px]"><PopularSection products={popular.data?.items ?? []} /></View>
 
-                <View className="mt-[64px]"><BabyBestSection products={baby.data?.items ?? []} onViewAll={() => pickCategory(CategoryEnum.ALL)} /></View>
+                <View className="mt-[64px]"><BabyBestSection products={babyProducts} hasMore={baby.hasNextPage} loading={baby.isFetchingNextPage} onMore={() => void baby.fetchNextPage()} /></View>
 
                 <View className="mt-[48px]">
-                    <EventBanners babyImage={baby.data?.items?.[0]?.imageUrl} giftImage={gift.data?.items?.[0]?.imageUrl} onBaby={() => pickCategory(CategoryEnum.CLOTHES)} onGift={() => pickCategory(CategoryEnum.GIFT)} />
-                </View>
-
-                {/* 이 위치로 "목록 보기" 이동이 끝납니다. */}
-                <View onLayout={(event) => { listY.current = event.nativeEvent.layout.y; }} className="mt-[64px]">
-                    <HomeProductList category={category} keyword={keyword} onCategory={setCategory} onClearKeyword={() => { setKeyword(""); setSearchText(""); }} />
+                    <EventBanners babyImage={babyProducts[0]?.imageUrl} giftImage={gift.data?.items?.[0]?.imageUrl} onBaby={() => pickCategory(CategoryEnum.CLOTHES)} onGift={() => pickCategory(CategoryEnum.GIFT)} />
                 </View>
 
                 <View className="mt-[64px]"><HomeFooterBanner /></View>

@@ -75,7 +75,7 @@ export function PopularSection({ products }: { products: ProductDTO[] }) {
 }
 
 // 처음 만나는, 우리 아기 베스트 (연한 민트 배경)
-export function BabyBestSection({ products, onViewAll }: { products: ProductDTO[]; onViewAll: () => void }) {
+export function BabyBestSection({ products, hasMore, loading, onMore }: { products: ProductDTO[]; hasMore: boolean; loading: boolean; onMore: () => void }) {
     return (
         <View className="bg-[#E3F8F4] px-[24px] py-[36px]">
             <SectionTitle title="처음 만나는, 우리 아기 베스트" description="작은 일상에 포근함을 더하는 인기 아이템" />
@@ -84,7 +84,9 @@ export function BabyBestSection({ products, onViewAll }: { products: ProductDTO[
                     {products.map((product) => <ProductCard key={product.id} product={product} showLabel={false} className="w-[48%]" />)}
                 </ProductGrid>
             </View>
-            <Button variant={ButtonVariantEnum.OUTLINE} size={ButtonSizeEnum.LARGE} fullWidth onPress={onViewAll} className="mt-[32px]">전체 보기</Button>
+            {hasMore && (
+                <Button variant={ButtonVariantEnum.OUTLINE} size={ButtonSizeEnum.LARGE} fullWidth disabled={loading} onPress={onMore} className="mt-[32px]">{loading ? "불러오는 중..." : "더보기"}</Button>
+            )}
         </View>
     );
 }
@@ -93,7 +95,7 @@ export function BabyBestSection({ products, onViewAll }: { products: ProductDTO[
 export function EventBanners({ babyImage, giftImage, onBaby, onGift }: { babyImage?: string | null; giftImage?: string | null; onBaby: () => void; onGift: () => void }) {
     return (
         <View className="gap-[14px] px-[24px]">
-            <Banner tone={BennerToneEnum.YELLOW} eyebrow="HELLO, LITTLE ONE" title={"처음이라 더 설레는\n출산 준비 리스트"} action="차근차근 준비하기" imageUri={babyImage ?? "/assets/images/shop/products/11/hd/1-thumb.jpg"} onPress={onBaby} />
+            <Banner tone={BennerToneEnum.YELLOW} eyebrow="HELLO, LITTLE ONE" title={"후회 없이 고른\n출산 준비 필수템"} action="차근차근 준비하기" imageUri={babyImage ?? "/assets/images/shop/products/11/hd/1-thumb.jpg"} onPress={onBaby} />
             <Banner tone={BennerToneEnum.PURPLE} eyebrow="A GIFT FULL OF LOVE" title={"작은 마음을 담은\n첫 번째 선물"} action="선물 아이템 만나기" imageUri={giftImage ?? "/assets/images/shop/products/14/hd/1-thumb.jpg"} onPress={onGift} />
         </View>
     );
