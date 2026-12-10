@@ -8,6 +8,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect } from 'react';
 
+import AppLoadingScreen from '@/components/common/AppLoadingScreen';
 import { fontAssets } from '@/constants/fonts';
 import ReactQueryProvider from '@/providers/ReactQueryProvider';
 import { useAuthStore } from '@/stores/useAuthStore';
@@ -32,13 +33,15 @@ export default function RootLayout() {
         hydrateAuth();
     }, [hydrateAuth]);
 
-    const ready = (loaded || error !== null) && authStatus !== 'loading';
+    const fontsReady = loaded || error !== null;
 
+    // 폰트가 준비되면 네이티브 스플래시를 내리고, 이후 로그인 확인 중에는 로딩 화면을 보여줍니다.
     useEffect(() => {
-        if (ready) SplashScreen.hideAsync();
-    }, [ready]);
+        if (fontsReady) SplashScreen.hideAsync();
+    }, [fontsReady]);
 
-    if (!ready) return null;
+    if (!fontsReady) return null;
+    if (authStatus === 'loading') return <AppLoadingScreen />;
 
     const loggedIn = authStatus === 'authenticated';
 
