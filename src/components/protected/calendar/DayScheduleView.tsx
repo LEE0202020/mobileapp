@@ -56,8 +56,8 @@ export default function DayScheduleView({ pregnancyId, dateKey }: DayScheduleVie
     const formDateKey = editing ? kstDateKey(editing.calender_schedule_time) : dateKey;
 
     return (
-        <View className="flex-1 items-center bg-canvas">
-            <View className="flex-1 bg-field" style={{ width: '100%', maxWidth: layout.maxWidth, paddingTop: insets.top }}>
+        <View className="flex-1 items-center bg-white">
+            <View className="flex-1 bg-white" style={{ width: '100%', maxWidth: layout.maxWidth, paddingTop: insets.top }}>
                 <AppHeader title="일정 상세" />
                 {guardian && <GuardianReadOnlyBanner pregnancyId={pregnancyId} className="mx-[16px] mt-[12px]" />}
                 {valid ? (

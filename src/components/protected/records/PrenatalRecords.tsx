@@ -3,11 +3,12 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getPrenatalRecord, getPrenatalRecords, prenatalRecordKey } from '@/api/pregnancies/prenatal-record.api';
 import AppHeader from '@/components/common/AppHeader';
 import PullToRefresh from '@/components/common/PullToRefresh';
+import HelpBanner from '@/components/protected/facilities/HelpBanner';
 import GuardianReadOnlyBanner from '@/components/protected/GuardianReadOnlyBanner';
 import { useGuardianView } from '@/hooks/pregnancy/useGuardianView';
 import { formatDayTitle, formatIsoTime, kstDateKey } from '@/lib/calendar/date';
@@ -20,13 +21,16 @@ const copy = 'font-pretendard text-[14px] leading-[22px] text-ink';
 
 function Frame({ title, children, onBack }: { title: string; children: ReactNode; onBack?: () => void }) {
     const { pregnancyId } = useLocalSearchParams<{ pregnancyId: string }>();
-    return <SafeAreaView className="flex-1 bg-field">
+    // 네이티브 SafeAreaView 는 탭바 표시 중 덮어쓴 하단 안전 영역(0)을 무시해 탭바 위에 흰 여백이 생기므로 훅 값을 씁니다.
+    const insets = useSafeAreaInsets();
+    return <View className="flex-1 bg-white" style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
         <AppHeader title={title} onBack={onBack} />
         <ScrollView contentContainerClassName="gap-3 px-4 pb-8 pt-5" refreshControl={<PullToRefresh />}>
             <GuardianReadOnlyBanner pregnancyId={pregnancyId} />
             {children}
+            <HelpBanner />
         </ScrollView>
-    </SafeAreaView>;
+    </View>;
 }
 
 function Action({ text, onPress, disabled = false }: { text: string; onPress: () => void; disabled?: boolean }) {
