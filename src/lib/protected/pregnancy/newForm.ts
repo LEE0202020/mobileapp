@@ -28,6 +28,13 @@ export const HISTORY_META = [
 // 임신 주수는 42주까지만 입력할 수 있습니다. (43주 이상은 등록 불가)
 export const MAX_GESTATIONAL_WEEKS = 42;
 
+export const REGISTRATION_BASELINE_FIELDS = [
+    { key: 'height_cm', label: '키 (cm)', max: 300 },
+    { key: 'prepregnancy_weight_kg', label: '임신 전 체중 (kg)', max: 500 },
+] as const;
+
+type RegistrationBaselineKey = (typeof REGISTRATION_BASELINE_FIELDS)[number]['key'];
+
 /** 이전 임신·출산 이력: [유산, 출산, 조산] (웹 프론트와 같은 순서) */
 export type History = [miscarriage: number, births: number, premature: number];
 
@@ -61,6 +68,7 @@ export interface NewFormValues {
     lmp: Date | null;
     babies: BabyForm[];
     history: History;
+    baseline?: Partial<Record<RegistrationBaselineKey, string>>;
 }
 
 type Validated = { lmp: Date; weekCount: number | null; dayCount: number };
@@ -103,6 +111,16 @@ export const buildCreateRequest = (
     if ('error' in checked) return checked;
     const { lmp, weekCount, dayCount } = checked;
     const { babies, history } = values;
+    const baseline: NonNullable<PregnancyCreateRequestDTO['baseline']> = {};
+    for (const { key, label, max } of REGISTRATION_BASELINE_FIELDS) {
+        const input = values.baseline?.[key]?.trim();
+        if (!input) continue;
+        const value = Number(input.replace(',', '.'));
+        if (!Number.isFinite(value) || value < 1 || value > max) {
+            return { error: `${label}는 1~${max} 사이로 입력해 주세요.` };
+        }
+        baseline[key] = value;
+    }
 
     return {
         dto: {
@@ -114,6 +132,7 @@ export const buildCreateRequest = (
             pregnancy_miscarriage: history[0],
             pregnancy_previous_birth: history[1],
             pregnancy_premature_birth: history[2],
+            baseline,
             fetuses: babies.map((baby) => ({
                 fetus_name: baby.name.trim(),
                 fetus_gender: toFetusGender(baby.gender),

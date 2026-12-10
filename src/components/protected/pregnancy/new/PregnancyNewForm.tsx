@@ -49,6 +49,7 @@ export default function PregnancyNewForm() {
             description="아기와 함께하는 소중한 여정을 시작해 보세요."
             submitLabel="등록하기"
             initialValues={INITIAL_VALUES}
+            showRegistrationBaseline
             onSubmit={handleSubmit}
         />
     );
