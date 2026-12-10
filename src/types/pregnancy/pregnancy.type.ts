@@ -7,6 +7,7 @@ export interface FetusCreateRequestDTO {
 }
 
 export interface PregnancyCreateRequestDTO {
+    baseline?: { height_cm?: number; prepregnancy_weight_kg?: number };
     pregnancy_previous_birth: number;
     pregnancy_gestational_weeks: number | null;
     pregnancy_gestational_days: number | null;

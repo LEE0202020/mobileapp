@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
     changeHistoryValue,
+    REGISTRATION_BASELINE_FIELDS,
     formatDate,
     HISTORY_META,
     MAX_BABIES,
@@ -112,6 +113,7 @@ interface PregnancyFormProps {
     description: string;
     submitLabel: string;
     initialValues: NewFormValues;
+    showRegistrationBaseline?: boolean;
     /** 검증·저장에 실패하면 Error 를 던집니다. 그 문구를 버튼 위에 보여 줍니다. */
     onSubmit: (values: NewFormValues) => Promise<void>;
 }
@@ -123,6 +125,7 @@ export default function PregnancyForm({
     description,
     submitLabel,
     initialValues,
+    showRegistrationBaseline = false,
     onSubmit,
 }: PregnancyFormProps) {
     const insets = useSafeAreaInsets();
@@ -134,6 +137,7 @@ export default function PregnancyForm({
     // 기존 태아 id 는 서버 값이므로, 새 태아는 그보다 큰 번호부터 부여합니다.
     const [nextId, setNextId] = useState(() => Math.max(0, ...initialValues.babies.map((baby) => baby.id)) + 1);
     const [history, setHistory] = useState<History>(initialValues.history);
+    const [baseline, setBaseline] = useState(initialValues.baseline ?? {});
     const [submitting, setSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState('');
 
@@ -153,7 +157,7 @@ export default function PregnancyForm({
         setSubmitting(true);
         setSubmitError('');
         try {
-            await onSubmit({ weeks, days, lmp, babies, history });
+            await onSubmit({ weeks, days, lmp, babies, history, baseline });
         } catch (e) {
             setSubmitError(e instanceof Error ? e.message : '요청을 처리하지 못했습니다.');
         } finally {
@@ -271,6 +275,27 @@ export default function PregnancyForm({
                                 ))}
                             </Section>
                         </View>
+
+                        {showRegistrationBaseline && (
+                            <View className="mt-[8px]">
+                                <Section title="산모 기본 정보 (선택)" description="알고 있는 값만 입력해 주세요.">
+                                    <View className="gap-[10px]">
+                                        {REGISTRATION_BASELINE_FIELDS.map(({ key, label }) => (
+                                            <View key={key}>
+                                                <Text className="mb-[4px] font-pretendard-medium text-[14px] text-ink">{label}</Text>
+                                                <TextInput
+                                                    accessibilityLabel={label}
+                                                    keyboardType="decimal-pad"
+                                                    value={baseline[key] ?? ''}
+                                                    onChangeText={(value) => setBaseline((current) => ({ ...current, [key]: value }))}
+                                                    className="min-h-[44px] rounded-[10px] border border-outline px-[12px] font-pretendard text-[15px] text-ink"
+                                                />
+                                            </View>
+                                        ))}
+                                    </View>
+                                </Section>
+                            </View>
+                        )}
 
                         <View className="bg-white px-[20px] pb-[32px] pt-[8px]">
                             {submitError !== '' && (
