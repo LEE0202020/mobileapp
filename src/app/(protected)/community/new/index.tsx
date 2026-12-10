@@ -1,5 +1,5 @@
-import CommunityWriteForm from '@/components/protected/community/CommunityWriteForm';
+import CommunityCreateView from '@/components/protected/community/CommunityCreateView';
 
 export default function CommunityWriteScreen() {
-    return <CommunityWriteForm />;
+    return <CommunityCreateView />;
 }

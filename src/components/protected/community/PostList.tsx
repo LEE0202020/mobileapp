@@ -19,7 +19,7 @@ export default function PostList({ posts, emptyMessage }: PostListProps) {
     }
 
     return (
-        <View>
+        <View className="gap-[10px] px-[16px] py-[6px]">
             {posts.map((post) => (
                 <PostCard key={post.id} post={post} />
             ))}

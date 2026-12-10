@@ -2,22 +2,34 @@ import { Feather } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
+import { useMyProfileImage } from '@/hooks/protected/community/useMyProfileImage';
 import { cn } from '@/lib/utils';
 import { colors } from '@/styles/tokens';
 
 import IconButton from './IconButton';
+import ProfileAvatar from './ProfileAvatar';
 
 interface CommunityCommentFormProps {
-    onSubmit: (body: string) => void;
+    /** 등록에 실패하면 reject 해야 입력한 내용이 남습니다. */
+    onSubmit: (body: string) => Promise<void>;
     onClose: () => void;
 }
 
 export default function CommunityCommentForm({ onSubmit, onClose }: CommunityCommentFormProps) {
     const [text, setText] = useState('');
-    const canSubmit = text.trim().length > 0;
+    const [submitting, setSubmitting] = useState(false);
+    const myImageUrl = useMyProfileImage();
+    const canSubmit = text.trim().length > 0 && !submitting;
 
-    const submit = () => {
-        if (canSubmit) onSubmit(text.trim());
+    const submit = async () => {
+        if (!canSubmit) return;
+        setSubmitting(true);
+        try {
+            await onSubmit(text.trim());
+        } catch {
+            // 실패 안내는 요청한 쪽에서 보여줍니다.
+            setSubmitting(false);
+        }
     };
 
     return (
@@ -25,6 +37,7 @@ export default function CommunityCommentForm({ onSubmit, onClose }: CommunityCom
             <IconButton label="댓글 입력 닫기" onPress={onClose}>
                 <Feather name="x" size={18} color={colors.muted} />
             </IconButton>
+            <ProfileAvatar uri={myImageUrl} size={32} />
             <TextInput
                 autoFocus
                 value={text}

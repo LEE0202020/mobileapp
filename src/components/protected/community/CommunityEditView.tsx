@@ -7,7 +7,7 @@ import ErrorComponent from '@/components/common/ErrorComponent';
 import Loading from '@/components/common/Loading';
 import { isLocalPostId, useCommunityStore } from '@/lib/communityLocalStore';
 import { backToFeed } from '@/lib/protected/community/navigation';
-import { buildUpdateRequest, toEditingPost } from '@/lib/protected/community/serverPostEdit';
+import { buildPostRequest, toEditingPost } from '@/lib/protected/community/serverPostEdit';
 import { shouldRetry } from '@/lib/query';
 import type { NewPost } from '@/types/community/community.type';
 
@@ -63,7 +63,7 @@ function ServerEditView({ postId }: { postId: string }) {
     }
 
     const submit = async (draft: NewPost) => {
-        const updated = await updatePost(postId, await buildUpdateRequest(draft));
+        const updated = await updatePost(postId, await buildPostRequest(draft));
         queryClient.setQueryData(['community', 'post', postId], updated);
         // 목록·검색 결과의 제목·대표 사진도 새로 받습니다.
         queryClient.invalidateQueries({ queryKey: ['community', 'posts'] });
@@ -74,7 +74,7 @@ function ServerEditView({ postId }: { postId: string }) {
     return (
         <CommunityWriteForm
             editingPost={editingPost}
-            serverEdit={{ pollLocked: Boolean(edit.data.poll?.locked), onSubmit: submit }}
+            server={{ pollLocked: Boolean(edit.data.poll?.locked), onSubmit: submit }}
         />
     );
 }

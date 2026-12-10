@@ -1,3 +1,5 @@
+import { blocksToBody } from '@/lib/protected/community/blocks';
+import { parseContent } from '@/lib/protected/community/contentMarkers';
 import type { Post, PostComment, PostMedia } from '@/types/community/community.type';
 import type {
     CommentResponse,
@@ -16,7 +18,11 @@ export function toFeedPost(item: PostFeedItemResponse): Post {
         prefix: item.prefix,
         title: item.title,
         body: '',
-        author: { nickname: item.authorName, role: item.authorTag, emoji: DEFAULT_EMOJI },
+        author: {
+            nickname: item.authorName,
+            emoji: DEFAULT_EMOJI,
+            imageUrl: item.authorImageUrl,
+        },
         createdAt: item.createdAt,
         viewCount: item.viewCount,
         likeCount: item.likeCount,
@@ -28,18 +34,19 @@ export function toFeedPost(item: PostFeedItemResponse): Post {
 }
 
 export function toDetailPost(detail: PostDetailResponse): Post {
-    const media: PostMedia[] = [
-        ...detail.photos.map((uri, index): PostMedia => ({ id: `${detail.id}-photo-${index}`, type: 'image', uri })),
-        ...detail.videos.map(
-            ({ url }, index): PostMedia => ({ id: `${detail.id}-video-${index}`, type: 'video', uri: url }),
-        ),
-    ];
+    const photos = detail.photos.map(
+        (uri, index): PostMedia => ({ id: `${detail.id}-photo-${index}`, type: 'image', uri }),
+    );
+    const videos = detail.videos.map(
+        ({ url }, index): PostMedia => ({ id: `${detail.id}-video-${index}`, type: 'video', uri: url }),
+    );
+    const blocks = parseContent(detail.content, photos, videos, detail.places);
 
     return {
         ...toFeedPost(detail),
-        body: detail.content,
-        media,
-        place: detail.place ?? undefined,
+        body: blocksToBody(blocks),
+        blocks,
+        media: [...photos, ...videos],
         poll: detail.poll
             ? {
                   question: detail.poll.question,
@@ -56,7 +63,7 @@ export function toDetailPost(detail: PostDetailResponse): Post {
 export function toPostComment(comment: CommentResponse): PostComment {
     return {
         id: String(comment.id),
-        author: { nickname: comment.authorName, emoji: DEFAULT_EMOJI },
+        author: { nickname: comment.authorName, emoji: DEFAULT_EMOJI, imageUrl: comment.authorImageUrl },
         body: comment.content,
         createdAt: comment.createdAt,
     };

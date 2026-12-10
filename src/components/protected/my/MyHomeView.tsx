@@ -395,7 +395,7 @@ function PopularPosts() {
                                 {index === 0 && <Text className="font-pretendard-bold text-[10px] text-[#F26B4B]">HOT</Text>}
                             </View>
                             <Text className="mt-[8px] font-pretendard text-[11.5px] text-faint">
-                                <Text className="font-pretendard-bold text-brand-deep">{post.prefix || post.authorTag}</Text>
+                                <Text className="font-pretendard-bold text-brand-deep">{post.prefix}</Text>
                                 {'  '}댓글 {post.commentCount} · 좋아요 {post.likeCount}
                             </Text>
                         </View>

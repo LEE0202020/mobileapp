@@ -2,10 +2,11 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
-import { deletePost } from '@/api/community/community.api';
+import { createComment, deletePost } from '@/api/community/community.api';
 import { ApiError } from '@/api/client';
 import ErrorComponent from '@/components/common/ErrorComponent';
 import Loading from '@/components/common/Loading';
+import { useMyProfileImage } from '@/hooks/protected/community/useMyProfileImage';
 import { usePostDetail } from '@/hooks/protected/community/usePostDetail';
 import { isLocalPostId, useCommunityStore } from '@/lib/communityLocalStore';
 import { backToFeed, openEdit } from '@/lib/protected/community/navigation';
@@ -36,6 +37,7 @@ function LocalPostDetail({ postId }: { postId: string }) {
     const toggleLike = useCommunityStore((state) => state.toggleLike);
     const addComment = useCommunityStore((state) => state.addComment);
     const removePost = useCommunityStore((state) => state.deletePost);
+    const myImageUrl = useMyProfileImage();
 
     if (!post) {
         return (
@@ -46,14 +48,20 @@ function LocalPostDetail({ postId }: { postId: string }) {
         );
     }
 
+    // 이 기기에서 쓴 글과 댓글은 모두 내 것이라 내 프로필 사진을 씁니다.
+    const withMyImage = <T extends { author: object }>(item: T) => ({
+        ...item,
+        author: { ...item.author, imageUrl: myImageUrl },
+    });
+
     return (
         <PostDetail
-            post={post}
+            post={post.isMine ? { ...post, author: { ...post.author, imageUrl: myImageUrl } } : post}
             showPollResult={Boolean(post.isMine)}
             liked={liked}
             likeCount={post.likeCount + (liked ? 1 : 0)}
             onToggleLike={() => toggleLike(post.id)}
-            comments={<CommunityCommentSection comments={post.comments} />}
+            comments={<CommunityCommentSection comments={post.comments.map(withMyImage)} />}
             onSubmitComment={(body) => addComment(post.id, body)}
             onEdit={post.isMine ? () => openEdit(post.id) : undefined}
             onDelete={
@@ -82,6 +90,16 @@ function ServerPostDetail({ postId }: { postId: string }) {
             queryClient.invalidateQueries({ queryKey: ['community', 'posts'] });
         },
         onError: (error) => showToast(error.message || '게시글을 삭제하지 못했어요.'),
+    });
+
+    const addComment = useMutation({
+        mutationFn: (body: string) => createComment(postId, body),
+        onSuccess: () => {
+            // 댓글 목록과 게시글 목록의 댓글 수를 새로 불러옵니다.
+            queryClient.invalidateQueries({ queryKey: ['community', 'post', postId, 'comments'] });
+            queryClient.invalidateQueries({ queryKey: ['community', 'posts'] });
+        },
+        onError: (error) => showToast(error.message || '댓글을 등록하지 못했어요.'),
     });
 
     if (!post.data) {
@@ -117,7 +135,7 @@ function ServerPostDetail({ postId }: { postId: string }) {
                     <Loading />
                 )
             }
-            onCommentUnavailable={showLoginRequired}
+            onSubmitComment={(body) => addComment.mutateAsync(body)}
             onEdit={post.data.isMine ? () => openEdit(postId) : undefined}
             onDelete={post.data.isMine ? () => remove.mutate() : undefined}
             deleting={remove.isPending}

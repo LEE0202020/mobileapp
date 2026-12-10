@@ -44,6 +44,9 @@ ${body}
 function send(message) {
     if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify(message));
 }
+window.onerror = function (msg, src, line) {
+    send({ type: "error", message: "스크립트 오류: " + msg + " (" + (src || "") + ":" + line + ") origin=" + location.origin });
+};
 var sdk = document.createElement("script");
 sdk.src = "https://dapi.kakao.com/v2/maps/sdk.js?appkey=" + ${toScriptValue(encodeURIComponent(jsKey))} + "&autoload=false&libraries=services";
 sdk.onload = function () {

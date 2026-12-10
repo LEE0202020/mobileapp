@@ -1,7 +1,7 @@
-import type { PostBlock, PostMedia, TextBlock } from '@/types/community/community.type';
+import type { PostBlock, PostMedia, PostPlace, TextBlock } from '@/types/community/community.type';
 
 /**
- * 글과 사진·동영상을 섞어 쓰는 본문 편집 규칙.
+ * 글과 사진·동영상·장소를 섞어 쓰는 본문 편집 규칙.
  * 편집 중에는 항상 글 - 첨부 - 글 - … - 글 순서를 유지해 어느 위치에서든 글을 쓸 수 있습니다.
  */
 
@@ -63,22 +63,22 @@ export function insertText(blocks: PostBlock[], cursor: TextCursor | null, text:
     return { blocks: next, cursor: { id: target.id, start: position, end: position } };
 }
 
-/** 커서 위치에서 글을 나누고 그 사이에 사진·동영상을 넣습니다. */
-export function insertMedia(blocks: PostBlock[], cursor: TextCursor | null, items: PostMedia[]) {
+/** 커서 위치에서 글을 나누고 그 사이에 사진·동영상·장소를 넣습니다. */
+export function insertBlocks(blocks: PostBlock[], cursor: TextCursor | null, items: Exclude<PostBlock, TextBlock>[]) {
     const { index, target, end } = locate(blocks, cursor);
     const before = target.text.slice(0, end).replace(/\n$/, '');
     const after = target.text.slice(end).replace(/^\n/, '');
     const inserted: PostBlock[] = [{ ...target, text: before }];
     let tail = target;
-    items.forEach((media, order) => {
+    items.forEach((item, order) => {
         // 상태 갱신 함수가 다시 실행되어도 커서가 같은 칸을 가리키도록 id 를 고정합니다.
         const text = order === items.length - 1 ? after : '';
-        tail = { id: `${media.id}-after`, type: 'text', text };
-        inserted.push({ id: media.id, type: 'media', media }, tail);
+        tail = { id: `${item.id}-after`, type: 'text', text };
+        inserted.push(item, tail);
     });
     return {
         blocks: normalize([...blocks.slice(0, index), ...inserted, ...blocks.slice(index + 1)]),
-        // 다음 입력은 마지막으로 넣은 파일 바로 아래에서 이어집니다.
+        // 다음 입력은 마지막으로 넣은 항목 바로 아래에서 이어집니다.
         cursor: { id: tail.id, start: 0, end: 0 },
     };
 }
@@ -88,10 +88,10 @@ export function removeBlock(blocks: PostBlock[], id: string): PostBlock[] {
 }
 
 /**
- * 사진·동영상을 글 한 줄만큼 위/아래로 옮깁니다. 사이에 글이 없으면 이웃한 첨부 파일과 자리를 바꿉니다.
+ * 사진·동영상·장소를 글 한 줄만큼 위/아래로 옮깁니다. 사이에 글이 없으면 이웃한 항목과 자리를 바꿉니다.
  * 더 옮길 수 없으면 받은 배열을 그대로 돌려줍니다.
  */
-export function moveMedia(blocks: PostBlock[], id: string, direction: MoveDirection): PostBlock[] {
+export function moveBlock(blocks: PostBlock[], id: string, direction: MoveDirection): PostBlock[] {
     const index = blocks.findIndex((block) => block.id === id);
     const before = blocks[index - 1];
     const after = blocks[index + 1];
@@ -111,7 +111,7 @@ export function moveMedia(blocks: PostBlock[], id: string, direction: MoveDirect
     }
 
     const other = index + (up ? -2 : 2);
-    if (next[other]?.type !== 'media') return blocks;
+    if (!next[other] || next[other].type === 'text') return blocks;
     [next[index], next[other]] = [next[other], next[index]];
     return next;
 }
@@ -128,13 +128,18 @@ export function blocksToMedia(blocks: PostBlock[]): PostMedia[] {
     return blocks.flatMap((block) => (block.type === 'media' ? [block.media] : []));
 }
 
+/** 본문에 놓인 순서대로의 장소 */
+export function blocksToPlaces(blocks: PostBlock[]): PostPlace[] {
+    return blocks.flatMap((block) => (block.type === 'place' ? [block.place] : []));
+}
+
 /** 등록된 글을 다시 편집할 수 있게 첨부 파일 앞뒤에 글 칸을 되살립니다. */
 export const toEditableBlocks = (blocks: PostBlock[]): PostBlock[] => normalize(blocks);
 
 /** 등록할 때 빈 글 칸을 없앱니다. */
 export function compactBlocks(blocks: PostBlock[]): PostBlock[] {
     return blocks.flatMap((block): PostBlock[] => {
-        if (block.type === 'media') return [block];
+        if (block.type !== 'text') return [block];
         const text = block.text.replace(/^\n+|\s+$/g, '');
         return text ? [{ ...block, text }] : [];
     });
