@@ -1,7 +1,6 @@
 import ErrorComponent from "@/components/common/ErrorComponent";
 import Loading from "@/components/common/Loading";
 import Button from "@/components/common/shop/Button";
-import DetailImage from "@/components/common/shop/DetailImage";
 import LikeButton from "@/components/common/shop/LikeButton";
 import ProductImage from "@/components/common/shop/ProductImage";
 import QuantityStepper from "@/components/common/shop/QuantityStepper";
@@ -21,6 +20,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Alert, Pressable, ScrollView, Share, Text, View } from "react-native";
+import ProductDetailImages from "./ProductDetailImages";
 import ProductInquiries from "./ProductInquiries";
 import ProductStory from "./ProductStory";
 import ProductReviews from "./ProductReviews";
@@ -141,7 +141,7 @@ function ProductDetailBody({ product }: { product: ProductDetailDTO }) {
 
                 {/* 상품 소개: 사진과 특징, 디테일, 색상 */}
                 <ProductStory product={product} />
-                {product.detailImages.length > 0 && <View className="mt-[40px] gap-[16px] px-[24px]">{product.detailImages.map((uri) => <DetailImage key={uri} uri={uri} />)}</View>}
+                <ProductDetailImages images={product.detailImages} />
 
                 {/* 상품 정보 표 */}
                 {product.info.length > 0 && (

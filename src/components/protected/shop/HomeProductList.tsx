@@ -1,6 +1,5 @@
 import Button from "@/components/common/shop/Button";
 import ProductCard from "@/components/common/shop/ProductCard";
-import SectionTitle from "@/components/common/shop/SectionTitle";
 import ErrorComponent from "@/components/common/ErrorComponent";
 import Loading from "@/components/common/Loading";
 import { CATEGORY_LABEL, CategoryEnum } from "@/enums/shop/category.enum";
@@ -24,12 +23,11 @@ const SORT_LABEL: Record<ProductSortEnum, string> = {
 interface HomeProductListProps {
     category: CategoryEnum;
     keyword: string;
-    onCategory: (category: CategoryEnum) => void;
     onClearKeyword: () => void;
 }
 
-// 취향대로 골라보세요: 분류 칩 + 정렬 + 상품 격자 + 더 보기
-export default function HomeProductList({ category, keyword, onCategory, onClearKeyword }: HomeProductListProps) {
+// 고른 분류(또는 검색어)의 상품: 개수·정렬 + 상품 격자 + 더 보기
+export default function HomeProductList({ category, keyword, onClearKeyword }: HomeProductListProps) {
     const [sort, setSort] = useState<ProductSortEnum>(ProductSortEnum.POPULAR);
     const [sortOpen, setSortOpen] = useState(false);
     const query = useInfiniteProducts({ category, keyword: keyword || undefined, sort });
@@ -39,22 +37,10 @@ export default function HomeProductList({ category, keyword, onCategory, onClear
 
     return (
         <View className="px-[24px]">
-            <SectionTitle title="취향대로 골라보세요" description="엄마의 편안함부터 아기의 첫 일상까지" />
-
-            {/* 분류 칩: 한 줄에 세 개 */}
-            <View className="mt-[24px] flex-row flex-wrap gap-[8px]">
-                {Object.values(CategoryEnum).map((item) => (
-                    <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: item === category }} onPress={() => onCategory(item)}
-                        className={cn("h-[40px] w-[31.8%] items-center justify-center rounded-full border", item === category ? "border-brand bg-brand" : "border-[#D5E7E1] bg-surface")}>
-                        <Text className={cn("text-[12px] font-pretendard-semibold", item === category ? "text-white" : "text-[#284C45]")}>{CATEGORY_LABEL[item]}</Text>
-                    </Pressable>
-                ))}
-            </View>
-
             {/* 개수와 정렬 */}
-            <View className="mt-[24px] flex-row items-center justify-between">
+            <View className="flex-row items-center justify-between">
                 <Text accessibilityRole="header" className="font-pretendard flex-1 text-[13px] text-muted" numberOfLines={1}>
-                    {keyword ? `"${keyword}" 검색 결과 ${total}개` : `전체 ${total.toLocaleString("ko-KR")}개의 상품`}
+                    {keyword ? `"${keyword}" 검색 결과 ${total}개` : `${CATEGORY_LABEL[category]} ${total.toLocaleString("ko-KR")}개의 상품`}
                 </Text>
                 {!!keyword && <Pressable accessibilityRole="button" hitSlop={8} onPress={onClearKeyword} className="mr-[12px]"><Text className="text-[12px] font-pretendard-bold text-brand-deep">검색 지우기</Text></Pressable>}
                 <Pressable accessibilityRole="button" accessibilityLabel="정렬 바꾸기" accessibilityState={{ expanded: sortOpen }} hitSlop={8} onPress={() => setSortOpen(!sortOpen)} className="flex-row items-center gap-[4px]">

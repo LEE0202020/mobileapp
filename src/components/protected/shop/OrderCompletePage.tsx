@@ -45,7 +45,7 @@ export default function OrderCompletePage() {
                         <View className="items-center py-[36px]">
                             <View className="h-[104px] w-[104px] items-center justify-center rounded-full bg-[#E6F8F5]"><Ionicons name="bag-check-outline" size={46} color="#13CDA6" /></View>
                             <Text className="mt-[28px] text-[20px] font-pretendard-extrabold text-[#284C45]">{paid ? "주문이 완료되었어요" : "주문이 접수되었어요"}</Text>
-                            <Text className="font-pretendard mt-[16px] text-center text-[12px] leading-[19px] text-muted">{paid ? "엄마와 아기에게 닿을 설렘을\n정성껏 준비해서 보내드릴게요." : "결제는 아직 진행되지 않았어요.\n결제 연동 후 이어서 진행할 수 있어요."}</Text>
+                            <Text className="font-pretendard mt-[16px] text-center text-[12px] leading-[19px] text-muted">{paid ? "엄마와 아기에게 닿을 설렘을\n정성껏 준비해서 보내드릴게요." : "테스트 결제라 실제 결제는 되지 않았어요.\n주문은 결제 대기 상태로 보관돼요."}</Text>
                         </View>
 
                         <View className="items-center rounded-[24px] bg-[#F3F7F6] py-[24px]">

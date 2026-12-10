@@ -13,11 +13,11 @@ import PullToRefresh from '@/components/common/PullToRefresh';
 import HelpBanner from '@/components/protected/facilities/HelpBanner';
 import GuardianReadOnlyBanner from '@/components/protected/GuardianReadOnlyBanner';
 import HomeHeader from '@/components/protected/my/HomeHeader';
+import HomeGuideInfo from '@/components/protected/pregnancy-guide/HomeGuideInfo';
 import { useGuardianView } from '@/hooks/pregnancy/useGuardianView';
 import { useCountUp } from '@/hooks/use-count-up';
 import { calendarDayHref, kstDateKey } from '@/lib/calendar/date';
 import { getBabyMessage } from '@/lib/protected/pregnancy/baby-message';
-import { guideArticles } from '@/lib/protected/pregnancy-guide/guide-articles';
 import { shouldRetry } from '@/lib/query';
 import { colors, layout } from '@/styles/tokens';
 import type { PostFeedItemResponse } from '@/types/community/communityFeed.type';
@@ -40,7 +40,6 @@ const guardianLift = { transform: [{ translateY: -2 }] };
 const POPULAR_COUNT = 3;
 /** 인기글을 고르기 위해 서버에서 한 번에 가져올 글 수 */
 const POPULAR_POOL = 30;
-const GUIDE_COUNT = 3;
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
@@ -414,44 +413,6 @@ function PopularPosts() {
     );
 }
 
-function GuideInfo() {
-    const articles = guideArticles.slice(0, GUIDE_COUNT);
-    return (
-        <View className="rounded-[20px] bg-surface px-[16px] pb-[12px] pt-[24px]">
-            <SectionHeader title="새로 올라온 임신·지원 정보" onMore={() => go('/pregnancy-guide')} />
-            <Text className="mt-[6px] font-pretendard text-[12px] text-muted">최근 업데이트된 정보와 혜택을 모았어요</Text>
-            <View className="mt-[10px]">
-                {articles.map((article, index) => {
-                    const benefit = article.category === '지원 혜택';
-                    return (
-                        <Pressable
-                            key={article.id}
-                            accessibilityRole="button"
-                            onPress={() => go(`/pregnancy-guide?id=${encodeURIComponent(article.id)}`)}
-                            className={`flex-row items-center gap-[10px] py-[16px] active:opacity-70 ${index ? 'border-t border-line' : ''}`}
-                        >
-                            <View className="min-w-0 flex-1">
-                                <View className="flex-row items-center gap-[6px]">
-                                    <View className="rounded-[5px] px-[6px] py-[3px]" style={{ backgroundColor: benefit ? '#E6EEFD' : colors.mint }}>
-                                        <Text className="font-pretendard-bold text-[10.5px]" style={{ color: benefit ? '#3E6FD8' : '#12A57F' }}>
-                                            {article.category}
-                                        </Text>
-                                    </View>
-                                    <Text className="font-pretendard text-[10.5px] text-faint">{article.source.name}</Text>
-                                    {index === 0 && <Text className="font-pretendard-bold text-[10px] text-[#F05A5A]">NEW</Text>}
-                                </View>
-                                <Text numberOfLines={2} className="mt-[8px] font-pretendard-bold text-[14px] text-ink">{article.title}</Text>
-                                <Text numberOfLines={2} className="mt-[6px] font-pretendard text-[11.5px] text-muted">{article.summary}</Text>
-                            </View>
-                            <Ionicons name="chevron-forward" size={14} color={colors.faint} />
-                        </Pressable>
-                    );
-                })}
-            </View>
-        </View>
-    );
-}
-
 /** 홈: 임신 요약, 다가오는 일정, 인기글, 임신·지원 정보. pregnancyId 가 없으면 임신 정보가 없는 버전입니다. */
 export default function MyHomeView({ pregnancyId: routePregnancyId }: { pregnancyId?: string }) {
     const insets = useSafeAreaInsets();
@@ -541,7 +502,7 @@ export default function MyHomeView({ pregnancyId: routePregnancyId }: { pregnanc
                             </>
                         )}
                         <PopularPosts />
-                        <GuideInfo />
+                        <HomeGuideInfo />
                         <HelpBanner />
                     </View>
                 </ScrollView>
