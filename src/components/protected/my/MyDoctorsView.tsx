@@ -380,8 +380,8 @@ export default function MyDoctorsView() {
     }
 
     return (
-        <View className="flex-1 items-center bg-canvas">
-            <View className="flex-1 bg-canvas" style={{ width: '100%', maxWidth: layout.maxWidth, paddingTop: insets.top }}>
+        <View className="flex-1 items-center bg-white">
+            <View className="flex-1 bg-white" style={{ width: '100%', maxWidth: layout.maxWidth, paddingTop: insets.top }}>
                 <AppHeader title="연결된 의료진" />
                 {renderBody()}
                 <Toast />

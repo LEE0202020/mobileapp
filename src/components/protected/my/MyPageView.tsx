@@ -389,7 +389,7 @@ export default function MyPageView() {
     }
 
     return (
-        <View className="flex-1 items-center bg-canvas">
+        <View className="flex-1 items-center bg-white">
             <KeyboardAvoidingView
                 behavior={Platform.OS === 'ios' ? 'padding' : undefined}
                 style={{ flex: 1, width: '100%', maxWidth: layout.maxWidth }}

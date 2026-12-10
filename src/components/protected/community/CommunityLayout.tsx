@@ -17,7 +17,7 @@ export default function CommunityLayout({ children }: { children: ReactNode }) {
     const keyboardVisible = useKeyboardVisible();
 
     return (
-        <View className="flex-1 items-center bg-canvas">
+        <View className="flex-1 items-center bg-white">
             <KeyboardAvoidingView
                 behavior={Platform.OS === 'web' ? undefined : 'padding'}
                 style={{ flex: 1, width: '100%', maxWidth: layout.maxWidth }}

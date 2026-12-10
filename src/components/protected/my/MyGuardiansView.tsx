@@ -244,9 +244,9 @@ export default function MyGuardiansView() {
     }
 
     return (
-        <View className="flex-1 items-center bg-canvas">
+        <View className="flex-1 items-center bg-white">
             <View
-                className="flex-1 bg-canvas"
+                className="flex-1 bg-white"
                 style={{ width: '100%', maxWidth: layout.maxWidth, paddingTop: insets.top }}
             >
                 <AppHeader title="보호자 관리" />

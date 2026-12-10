@@ -1,4 +1,3 @@
-import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { formatDotDate, getConditionOption, getSymptomLabel, weekdayShort } from '@/lib/protected/symptom/symptom';
@@ -55,7 +54,6 @@ export default function SymptomRecordCard({ item, isToday, onPress }: SymptomRec
                     <Text style={styles.intensityValue}>{intensity ?? '-'} / 5</Text>
                 </View>
             </View>
-            <Ionicons name="chevron-forward" size={16} color={palette.faint} />
         </Pressable>
     );
 }
