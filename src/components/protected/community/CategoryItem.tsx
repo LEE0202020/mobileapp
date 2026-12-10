@@ -1,4 +1,5 @@
 import FilterChip from '@/components/common/FilterChip';
+import { cn } from '@/lib/utils';
 import type { Board } from '@/types/community/community.type';
 
 interface CategoryItemProps {
@@ -13,10 +14,10 @@ export default function CategoryItem({ board, selected, onPress, className }: Ca
     return (
         <FilterChip
             label={board.label}
-            leading={board.emoji}
             selected={selected}
             onPress={onPress}
-            className={className}
+            // 선택한 게시판은 메인 컬러로 채웁니다. (지도 필터의 색은 그대로 둡니다)
+            className={cn(selected && 'border-brand bg-brand', className)}
         />
     );
 }

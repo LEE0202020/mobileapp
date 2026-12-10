@@ -6,6 +6,8 @@ import { cn } from '@/lib/utils';
 import { colors } from '@/styles/tokens';
 import type { PostComment } from '@/types/community/community.type';
 
+import ProfileAvatar from './ProfileAvatar';
+
 const SORTS = [
     { id: 'latest', label: '최신순' },
     { id: 'oldest', label: '등록순' },
@@ -75,9 +77,7 @@ export default function CommunityCommentSection({ comments }: { comments: PostCo
             )}
             {sorted.map((comment) => (
                 <View key={comment.id} className="mt-[12px] flex-row">
-                    <View className="h-[29px] w-[29px] items-center justify-center rounded-full bg-avatar">
-                        <Text className="text-[14px]">{comment.author.emoji}</Text>
-                    </View>
+                    <ProfileAvatar uri={comment.author.imageUrl} size={29} />
                     <View className="ml-[10px] flex-1">
                         <Text className="font-pretendard-bold text-[12px] leading-[16px] text-ink">
                             {comment.author.nickname}

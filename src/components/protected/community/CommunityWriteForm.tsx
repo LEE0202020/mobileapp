@@ -1,12 +1,12 @@
 import * as ImagePicker from 'expo-image-picker';
-import { router } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, Text, TextInput, View } from 'react-native';
 
 import {
     DEFAULT_SERVER_PREFIX,
     getBoard,
     MAX_PHOTOS,
+    MAX_PLACES,
     MAX_SERVER_POLL_OPTIONS,
     MAX_SERVER_VIDEO_SECONDS,
     MAX_SERVER_VIDEOS,
@@ -19,11 +19,12 @@ import { useCommunityStore } from '@/lib/communityLocalStore';
 import {
     blocksToBody,
     blocksToMedia,
+    blocksToPlaces,
     compactBlocks,
     createTextBlock,
-    insertMedia,
+    insertBlocks,
     insertText,
-    moveMedia,
+    moveBlock,
     removeBlock,
     toEditableBlocks,
     type TextCursor,
@@ -48,10 +49,10 @@ import WriteToolbar, { type ToolId } from './WriteToolbar';
 
 type Overlay = 'board' | 'prefix' | 'sticker' | 'place' | 'poll' | 'discard' | null;
 
-/** 서버 글 수정. 서버 규칙(게시판별 말머리, 첨부·투표 제한)을 따르고 저장은 onSubmit 이 맡습니다. */
-export interface ServerEditOptions {
+/** 서버에 저장하는 글. 서버 규칙(게시판별 말머리, 첨부·투표 제한)을 따르고 저장은 onSubmit 이 맡습니다. */
+export interface ServerSaveOptions {
     /** 참여한 사람이 있어 투표를 바꿀 수 없음 */
-    pollLocked: boolean;
+    pollLocked?: boolean;
     /** 실패하면 오류를 던집니다. 성공하면 화면 이동은 onSubmit 이 맡습니다. */
     onSubmit: (draft: NewPost) => Promise<void>;
 }
@@ -59,8 +60,8 @@ export interface ServerEditOptions {
 interface CommunityWriteFormProps {
     /** 있으면 이 글을 수정합니다. */
     editingPost?: Post;
-    /** 서버 글을 수정할 때 넘깁니다. 없으면 이 기기의 글로 저장합니다. */
-    serverEdit?: ServerEditOptions;
+    /** 서버에 등록하거나 서버 글을 수정할 때 넘깁니다. 없으면 이 기기의 글을 수정합니다. */
+    server?: ServerSaveOptions;
 }
 
 const POLL_LOCKED_MESSAGE = '참여한 사람이 있는 투표는 바꿀 수 없어요.';
@@ -75,8 +76,7 @@ const initialBlocks = (post?: Post): PostBlock[] => {
     ]);
 };
 
-export default function CommunityWriteForm({ editingPost, serverEdit }: CommunityWriteFormProps) {
-    const addPost = useCommunityStore((state) => state.addPost);
+export default function CommunityWriteForm({ editingPost, server }: CommunityWriteFormProps) {
     const updatePost = useCommunityStore((state) => state.updatePost);
     const isEditing = Boolean(editingPost);
 
@@ -85,10 +85,9 @@ export default function CommunityWriteForm({ editingPost, serverEdit }: Communit
     );
     const [prefix, setPrefix] = useState<string | undefined>(editingPost?.prefix);
     const [title, setTitle] = useState(editingPost?.title ?? '');
-    /** 본문의 글과 사진·동영상 */
+    /** 본문의 글과 사진·동영상·장소 */
     const [blocks, setBlocks] = useState<PostBlock[]>(() => initialBlocks(editingPost));
     const [poll, setPoll] = useState<Poll | undefined>(editingPost?.poll);
-    const [place, setPlace] = useState<PostPlace | undefined>(editingPost?.place);
     const [bannerVisible, setBannerVisible] = useState(true);
     const [overlay, setOverlay] = useState<Overlay>(null);
     const [saving, setSaving] = useState(false);
@@ -96,33 +95,40 @@ export default function CommunityWriteForm({ editingPost, serverEdit }: Communit
     const cursor = useRef<TextCursor | null>(null);
     const [bodyFocused, setBodyFocused] = useState(false);
     const keyboardVisible = useKeyboardVisible();
-    /** 본문을 쓰는 동안에는 위의 게시판·말머리·제목을 접어 본문을 넓게 보여 줍니다. 키보드를 닫으면 다시 보입니다. */
+    /** 본문을 쓰는 중인지 */
     const writingBody = bodyFocused && keyboardVisible;
 
     const body = blocksToBody(blocks);
     const media = blocksToMedia(blocks);
     const images = media.filter((item) => item.type === 'image');
     const videos = media.filter((item) => item.type === 'video');
+    const placeCount = blocksToPlaces(blocks).length;
     const photoCount = images.length;
     const hasPhotos = photoCount > 0;
-    const canSubmit = title.trim().length > 0 && body.length > 0 && !saving;
-    const pollLocked = Boolean(serverEdit?.pollLocked && poll);
+    const pollLocked = Boolean(server?.pollLocked && poll);
     const prefixOptions: (string | undefined)[] =
-        serverEdit && boardId !== 'all' ? SERVER_BOARD_PREFIXES[boardId] : [undefined, ...POST_PREFIXES];
+        server && boardId !== 'all' ? SERVER_BOARD_PREFIXES[boardId] : [undefined, ...POST_PREFIXES];
 
     const selectBoard = (next: BoardId) => {
         setBoardId(next);
         // 서버 글은 게시판마다 쓸 수 있는 말머리가 달라 맞지 않으면 기본 말머리로 바꿉니다.
-        if (serverEdit && next !== 'all' && !SERVER_BOARD_PREFIXES[next].includes(prefix ?? '')) {
+        if (server && next !== 'all' && prefix && !SERVER_BOARD_PREFIXES[next].includes(prefix)) {
             setPrefix(DEFAULT_SERVER_PREFIX);
         }
     };
     // 수정 중에는 무엇이든 바꿨을 수 있으니 취소할 때 항상 확인합니다.
-    const isDirty = isEditing || Boolean(title || body || media.length || poll || place);
+    const isDirty = isEditing || Boolean(title || body || media.length || placeCount || poll);
     const closeOverlay = () => setOverlay(null);
 
     const insertIntoBody = (text: string, onOwnLine = false) => {
         const result = insertText(blocks, cursor.current, text, onOwnLine);
+        cursor.current = result.cursor;
+        setBlocks(result.blocks);
+    };
+
+    /** 장소는 마지막으로 커서가 있던 위치에 넣습니다. */
+    const addPlace = (place: PostPlace) => {
+        const result = insertBlocks(blocks, cursor.current, [{ id: `place-${Date.now()}`, type: 'place', place }]);
         cursor.current = result.cursor;
         setBlocks(result.blocks);
     };
@@ -133,7 +139,7 @@ export default function CommunityWriteForm({ editingPost, serverEdit }: Communit
             showToast(`사진은 최대 ${MAX_PHOTOS}장까지 첨부할 수 있어요.`);
             return;
         }
-        if (type === 'video' && serverEdit && videos.length >= MAX_SERVER_VIDEOS) {
+        if (type === 'video' && server && videos.length >= MAX_SERVER_VIDEOS) {
             showToast(`동영상은 최대 ${MAX_SERVER_VIDEOS}개까지 첨부할 수 있어요.`);
             return;
         }
@@ -161,7 +167,7 @@ export default function CommunityWriteForm({ editingPost, serverEdit }: Communit
                     fileName: asset.fileName ?? undefined,
                 }),
             );
-            const tooLong = serverEdit && picked.some((item) => (item.duration ?? 0) > MAX_SERVER_VIDEO_SECONDS);
+            const tooLong = server && picked.some((item) => (item.duration ?? 0) > MAX_SERVER_VIDEO_SECONDS);
             if (tooLong) {
                 showToast(`동영상은 ${MAX_SERVER_VIDEO_SECONDS}초 이하만 첨부할 수 있어요.`);
                 return;
@@ -169,7 +175,11 @@ export default function CommunityWriteForm({ editingPost, serverEdit }: Communit
             // 사진·동영상은 마지막으로 커서가 있던 위치에 넣습니다.
             const at = cursor.current;
             setBlocks((current) => {
-                const inserted = insertMedia(current, at, picked);
+                const inserted = insertBlocks(
+                    current,
+                    at,
+                    picked.map((item) => ({ id: item.id, type: 'media', media: item })),
+                );
                 cursor.current = inserted.cursor;
                 return inserted.blocks;
             });
@@ -189,6 +199,10 @@ export default function CommunityWriteForm({ editingPost, serverEdit }: Communit
             case 'divider':
                 insertIntoBody('──────────\n', true);
                 break;
+            case 'place':
+                if (placeCount >= MAX_PLACES) showToast(`장소는 최대 ${MAX_PLACES}개까지 넣을 수 있어요.`);
+                else setOverlay('place');
+                break;
             case 'poll':
                 if (pollLocked) showToast(POLL_LOCKED_MESSAGE);
                 else setOverlay('poll');
@@ -199,6 +213,15 @@ export default function CommunityWriteForm({ editingPost, serverEdit }: Communit
     };
 
     const submit = async () => {
+        // 설정하지 않은 항목이 있으면 웹과 같은 문구로 알려 줍니다.
+        const missing = [
+            !title.trim() && '제목: 제목을 입력해주세요',
+            !body.trim() && '내용: 사진, 장소 외에 글을 한 줄 이상 써주세요',
+        ].filter(Boolean);
+        if (missing.length > 0) {
+            Alert.alert('안내', missing.join('\n'));
+            return;
+        }
         const draft: NewPost = {
             boardId,
             prefix,
@@ -208,14 +231,14 @@ export default function CommunityWriteForm({ editingPost, serverEdit }: Communit
             // 사진을 앞에 두어 첫 번째 사진이 목록의 대표 사진이 되게 합니다.
             media: [...images, ...videos],
             poll,
-            place,
         };
-        if (serverEdit) {
+        if (server) {
             setSaving(true);
             try {
-                await serverEdit.onSubmit(draft);
+                await server.onSubmit(draft);
             } catch (error) {
-                showToast(error instanceof Error && error.message ? error.message : '게시글을 수정하지 못했어요.');
+                const fallback = `게시글을 ${isEditing ? '수정' : '등록'}하지 못했어요.`;
+                showToast(error instanceof Error && error.message ? error.message : fallback);
                 setSaving(false);
             }
             return;
@@ -225,56 +248,54 @@ export default function CommunityWriteForm({ editingPost, serverEdit }: Communit
             showToast('게시글을 수정했어요.');
             // 상세 화면으로 돌아갑니다.
             backToFeed();
-            return;
         }
-        const id = addPost(draft);
-        router.replace({ pathname: '/community/[postId]', params: { postId: id } });
     };
 
     return (
         <CommunityLayout>
             <FormHeader
                 submitLabel={saving ? '저장 중' : isEditing ? '수정' : '등록'}
-                canSubmit={canSubmit}
+                // 항목이 비어 있어도 누를 수 있어야 무엇이 빠졌는지 알려 줄 수 있습니다.
+                canSubmit={!saving}
                 onCancel={() => (saving ? undefined : isDirty ? setOverlay('discard') : backToFeed())}
                 onSubmit={submit}
                 // 안내 배너가 있는 기본 상태의 헤더가 시안에서 조금 더 높습니다.
                 className={hasPhotos ? undefined : 'h-[56px]'}
             />
 
-            {!writingBody && !hasPhotos && bannerVisible && (
-                <View className="min-h-[61px] justify-center bg-quote">
-                    <EncouragementBanner onClose={() => setBannerVisible(false)} />
-                </View>
-            )}
-
-            {!writingBody && (
-                <>
-                    <SelectRow label={getBoard(boardId).label} onPress={() => setOverlay('board')} />
-                    {/* 말머리는 게시판을 고르지 않아도 처음부터 보여 줍니다. */}
-                    <SelectRow
-                        label={prefix ?? '말머리를 선택해 주세요'}
-                        onPress={() => setOverlay('prefix')}
-                        className="h-[36px]"
-                        textClassName={cn('font-pretendard text-[15px]', !prefix && 'text-muted')}
-                    />
-
-                    <TextInput
-                        value={title}
-                        onChangeText={setTitle}
-                        maxLength={100}
-                        accessibilityLabel="제목"
-                        placeholder="어떤 이야기를 나누고 싶으세요?"
-                        placeholderTextColor={colors.placeholder}
-                        className={cn(
-                            'border-b border-line py-0 text-ink outline-none',
-                            hasPhotos ? 'h-[50px] px-[18px]' : 'h-[55px] px-[16px]',
-                            title ? 'font-pretendard-bold text-[16px]' : 'font-pretendard text-[15px]',
-                        )}
-                    />
-                </>
-            )}
             <BlockEditor
+                header={
+                    <>
+                        {!hasPhotos && bannerVisible && (
+                            <View className="min-h-[61px] justify-center bg-quote">
+                                <EncouragementBanner onClose={() => setBannerVisible(false)} />
+                            </View>
+                        )}
+
+                        <SelectRow label={getBoard(boardId).label} onPress={() => setOverlay('board')} />
+                        {/* 말머리는 게시판을 고르지 않아도 처음부터 보여 줍니다. */}
+                        <SelectRow
+                            label={prefix ?? '말머리를 선택해 주세요'}
+                            onPress={() => setOverlay('prefix')}
+                            className="h-[36px]"
+                            textClassName={cn('font-pretendard text-[15px]', !prefix && 'text-muted')}
+                        />
+
+                        <TextInput
+                            value={title}
+                            onChangeText={setTitle}
+                            maxLength={100}
+                            accessibilityLabel="제목"
+                            placeholder="어떤 이야기를 나누고 싶으세요?"
+                            placeholderTextColor={colors.placeholder}
+                            className={cn(
+                                'border-b border-line py-0 text-ink outline-none',
+                                hasPhotos ? 'h-[50px] px-[18px]' : 'h-[55px] px-[16px]',
+                                title ? 'font-pretendard-bold text-[16px]' : 'font-pretendard text-[15px]',
+                            )}
+                        />
+                    </>
+                }
                 blocks={blocks}
                 onChangeText={(id, text) =>
                     setBlocks((current) =>
@@ -287,18 +308,15 @@ export default function CommunityWriteForm({ editingPost, serverEdit }: Communit
                     if (cursor.current?.id !== id) cursor.current = { id, start: length, end: length };
                 }}
                 onBlurText={() => setBodyFocused(false)}
-                onMoveMedia={(id, direction) => setBlocks((current) => moveMedia(current, id, direction))}
-                onRemoveMedia={(id) => setBlocks((current) => removeBlock(current, id))}
+                onMoveBlock={(id, direction) => setBlocks((current) => moveBlock(current, id, direction))}
+                onRemoveBlock={(id) => setBlocks((current) => removeBlock(current, id))}
             />
 
-            {/* 본문을 쓰는 동안에는 투표·장소 첨부도 접어 두고, 키보드를 닫으면 다시 보여 줍니다. */}
+            {/* 본문을 쓰는 동안에는 투표 첨부를 접어 두고, 키보드를 닫으면 다시 보여 줍니다. */}
             <PostAttachments
                 poll={writingBody ? undefined : poll}
-                place={writingBody ? undefined : place}
                 onEditPoll={() => (pollLocked ? showToast(POLL_LOCKED_MESSAGE) : setOverlay('poll'))}
-                onEditPlace={() => setOverlay('place')}
                 onRemovePoll={() => (pollLocked ? showToast(POLL_LOCKED_MESSAGE) : setPoll(undefined))}
-                onRemovePlace={() => setPlace(undefined)}
             />
             <WriteToolbar hasPhotos={hasPhotos} onSelect={handleTool} />
 
@@ -374,13 +392,13 @@ export default function CommunityWriteForm({ editingPost, serverEdit }: Communit
                     </Pressable>
                 </View>
             </BottomSheet>
-            {overlay === 'place' && <PlaceSearchSheet onSubmit={setPlace} onClose={closeOverlay} />}
+            {overlay === 'place' && <PlaceSearchSheet onSubmit={addPlace} onClose={closeOverlay} />}
             {overlay === 'poll' && (
                 <PollEditor
                     initialPoll={poll}
                     onSubmit={setPoll}
                     onClose={closeOverlay}
-                    maxOptions={serverEdit ? MAX_SERVER_POLL_OPTIONS : undefined}
+                    maxOptions={server ? MAX_SERVER_POLL_OPTIONS : undefined}
                 />
             )}
         </CommunityLayout>

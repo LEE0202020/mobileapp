@@ -1,9 +1,9 @@
 import { Feather } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 
 import PullToRefresh from '@/components/common/PullToRefresh';
-import { BRAND_RANKS, POPULAR_KEYWORDS } from '@/constants/protected/community/feed';
+import { BRAND_RANKS } from '@/constants/protected/community/feed';
 import { usePostFeed } from '@/hooks/protected/community/usePostFeed';
 import { useCommunityStore } from '@/lib/communityLocalStore';
 import { backToFeed } from '@/lib/protected/community/navigation';
@@ -76,22 +76,6 @@ export default function CommunitySearchView() {
                 ) : (
                     <View className="px-[16px] pt-[16px]">
                         <Text accessibilityRole="header" className={SECTION_TITLE}>
-                            예비맘 인기 검색어
-                        </Text>
-                        <View className="mt-[12px] flex-row flex-wrap gap-x-[10px] gap-y-[9px]">
-                            {POPULAR_KEYWORDS.map((item) => (
-                                <Pressable
-                                    key={item}
-                                    accessibilityRole="button"
-                                    onPress={() => search(item)}
-                                    className="h-[37px] justify-center rounded-full bg-mint px-[14px] active:opacity-70"
-                                >
-                                    <Text className="font-pretendard-bold text-[13px] text-brand-deep">{item}</Text>
-                                </Pressable>
-                            ))}
-                        </View>
-
-                        <Text accessibilityRole="header" className={`${SECTION_TITLE} mt-[28px]`}>
                             지금 인기 있는 기획전
                         </Text>
                         <View className="mt-[11px]">

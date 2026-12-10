@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 
 import {
@@ -47,9 +47,16 @@ export default function PlaceSearchSheet({ onSubmit, onClose }: PlaceSearchSheet
     const requestRef = useRef(0);
     const html = useMemo(() => (jsKey ? createPlaceSearchHtml(jsKey) : ''), [jsKey]);
 
+    const [failReason, setFailReason] = useState(() =>
+        jsKey ? '' : 'EXPO_PUBLIC_KAKAO_MAP_JS_KEY 가 비어 있습니다. .env 확인 후 `npx expo start -c` 로 재시작하세요.',
+    );
+
     useEffect(() => {
         if (status !== 'loading') return;
-        const timer = setTimeout(() => setStatus('failed'), LOAD_TIMEOUT_MS);
+        const timer = setTimeout(() => {
+            setFailReason(`시간 초과(${LOAD_TIMEOUT_MS / 1000}초): WebView 에서 응답이 없습니다. platform=${Platform.OS}`);
+            setStatus('failed');
+        }, LOAD_TIMEOUT_MS);
         return () => clearTimeout(timer);
     }, [status]);
 
@@ -71,6 +78,7 @@ export default function PlaceSearchSheet({ onSubmit, onClose }: PlaceSearchSheet
                 setStatus('ready');
                 return;
             case 'error':
+                setFailReason(received.message);
                 setStatus('failed');
                 return;
         }
@@ -88,7 +96,10 @@ export default function PlaceSearchSheet({ onSubmit, onClose }: PlaceSearchSheet
         onClose();
     };
 
-    const statusText = status === 'failed' ? '지도를 불러오지 못해 장소를 검색할 수 없어요.' : message;
+    const statusText =
+        status === 'failed'
+            ? `지도를 불러오지 못해 장소를 검색할 수 없어요.${__DEV__ && failReason ? `\n[원인] ${failReason}` : ''}`
+            : message;
 
     return (
         <BottomSheet visible title="장소 추가" onClose={onClose}>
@@ -100,7 +111,10 @@ export default function PlaceSearchSheet({ onSubmit, onClose }: PlaceSearchSheet
                         source={{ html, baseUrl: KAKAO_WEBVIEW_BASE_URL }}
                         javaScriptEnabled
                         onMessage={(event) => handleMessage(event.nativeEvent.data)}
-                        onError={() => setStatus('failed')}
+                        onError={(event) => {
+                            setFailReason(`WebView 오류: ${event.nativeEvent.description}`);
+                            setStatus('failed');
+                        }}
                     />
                 </View>
             )}

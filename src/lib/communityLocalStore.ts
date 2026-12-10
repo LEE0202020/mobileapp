@@ -18,7 +18,7 @@ interface CommunityState {
     join: () => void;
 }
 
-const ME = { nickname: '나', role: '예비맘', emoji: '🌱' };
+const ME = { nickname: '나', emoji: '🌱' };
 
 const LOCAL_ID_PREFIX = 'local-';
 

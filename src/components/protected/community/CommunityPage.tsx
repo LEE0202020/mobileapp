@@ -3,8 +3,9 @@ import { useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View, type ScrollViewInstance } from 'react-native';
 
 import PullToRefresh from '@/components/common/PullToRefresh';
-import { FEED_TABS, getBoard } from '@/constants/protected/community/feed';
+import { getBoard } from '@/constants/protected/community/feed';
 import { useIsLoggedIn } from '@/hooks/use-is-logged-in';
+import { useNewPostDots } from '@/hooks/protected/community/useNewPostDots';
 import { usePostFeed } from '@/hooks/protected/community/usePostFeed';
 import { useCommunityStore } from '@/lib/communityLocalStore';
 import type { BoardId, FeedTab } from '@/types/community/community.type';
@@ -17,9 +18,9 @@ import JoinPromoBanner from './JoinPromoBanner';
 import PopularPosts from './PopularPosts';
 import PostFeed from './PostFeed';
 import PostList from './PostList';
-import ShopBanner from './ShopBanner';
+import ShopPopularProducts from './ShopPopularProducts';
 import SortTabs from './SortTabs';
-import { showComingSoon, showToast } from './Toast';
+import { showToast } from './Toast';
 import WritePostButton from './WritePostButton';
 
 /** 이 거리 이상 스크롤하면 맨 위로 버튼을 보여줍니다. */
@@ -37,14 +38,14 @@ export default function CommunityPage() {
     const loggedIn = useIsLoggedIn();
     // 로그인한 회원은 이미 가입했으니 가입 안내를 보여 주지 않습니다. 확인 중에도 숨겨 깜빡이지 않게 합니다.
     const showJoinPromo = !joined && loggedIn === false;
-    const [tab, setTab] = useState<FeedTab>('all');
+    const [tab, setTab] = useState<FeedTab>('latest');
     const [boardId, setBoardId] = useState<BoardId>('all');
     const [scrolled, setScrolled] = useState(false);
     const scrollRef = useRef<ScrollViewInstance>(null);
 
-    const isHome = tab === 'all' && boardId === 'all';
-    const feed = usePostFeed({ category: boardId, sort: tab === 'popular' ? 'popular' : 'latest' });
-    const popularFeed = usePostFeed({ sort: 'popular', enabled: isHome });
+    const isHome = tab === 'latest' && boardId === 'all';
+    const feed = usePostFeed({ category: boardId, sort: tab });
+    const { dots, markSeen, popularFeed } = useNewPostDots();
     // 이 기기에서 작성한 글은 인기순을 알 수 없어 인기글 탭에는 넣지 않습니다.
     const local =
         tab === 'popular' ? [] : localPosts.filter((post) => boardId === 'all' || post.boardId === boardId);
@@ -52,11 +53,12 @@ export default function CommunityPage() {
     const totalCount = local.length + (feed.data?.totalCount ?? 0);
     const popular = popularFeed.data?.posts.slice(0, POPULAR_CARD_COUNT) ?? [];
     const emptyMessage = posts.length === 0 ? '아직 이야기가 없어요. 첫 글을 남겨보세요.' : undefined;
-    const scopeLabel = boardId === 'all' ? FEED_TABS.find((item) => item.id === tab)?.label : getBoard(boardId).label;
+    const scopeLabel = getBoard(boardId).label;
 
     const scrollToTop = () => scrollRef.current?.scrollTo({ y: 0, animated: true });
 
     const changeTab = (next: FeedTab) => {
+        markSeen(next);
         setTab(next);
         scrollToTop();
     };
@@ -64,7 +66,7 @@ export default function CommunityPage() {
     return (
         <CommunityLayout>
             <CommunityHeader title="커뮤니티" showSearch />
-            <SortTabs value={tab} onChange={changeTab} />
+            <SortTabs value={tab} dots={dots} onChange={changeTab} />
             <CategoryList selectedId={boardId} onSelect={setBoardId} />
 
             <View className="flex-1">
@@ -107,7 +109,7 @@ export default function CommunityPage() {
                                 </View>
                             )}
                             <View className={showJoinPromo ? 'pt-[17px]' : 'pt-[13px]'}>
-                                <ShopBanner onPress={showComingSoon} />
+                                <ShopPopularProducts />
                             </View>
                             {popular.length > 0 && (
                                 <PopularPosts posts={popular} likedIds={likedIds} onMore={() => changeTab('popular')} />
