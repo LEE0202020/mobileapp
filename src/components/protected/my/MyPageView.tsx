@@ -14,6 +14,7 @@ import {
     uploadProfileImageApi,
 } from '@/api/user/user.api';
 import { logoutApi } from '@/api/auth/auth.api';
+import { getNotifications, NOTIFICATION_KEY } from '@/api/user/notification.api';
 import ErrorComponent from '@/components/common/ErrorComponent';
 import Loading from '@/components/common/Loading';
 import PullToRefresh from '@/components/common/PullToRefresh';
@@ -109,6 +110,15 @@ export default function MyPageView() {
         queryFn: ({ signal }) => getCareContextApi(signal),
         retry: false,
     });
+
+    // 알림 화면 1쪽과 같은 키를 써서 캐시를 공유합니다. 개수는 보조 정보라 실패하면 표시하지 않습니다.
+    const notifications = useQuery({
+        queryKey: [...NOTIFICATION_KEY, 1],
+        queryFn: ({ signal }) => getNotifications(1, signal),
+        retry: false,
+    });
+    const unreadCount = notifications.data?.items.filter((item) => !item.read).length ?? 0;
+    const unreadBadge = unreadCount > 0 ? `새 알림 ${unreadCount}${notifications.data?.has_more ? '+' : ''}` : undefined;
 
     const profile = dashboard.data?.profile;
     // 입력 중인 값만 보관하고, 건드리지 않은 칸은 서버 값을 그대로 보여 줍니다.
@@ -347,6 +357,12 @@ export default function MyPageView() {
                                       : `연결된 의료진 ${doctors}명 · 병원과 담당 의사를 관리해요`
                             }
                             onPress={() => router.push('/my/my-doctors' as Href)}
+                        />
+                        <MenuCard
+                            title="알림 모아보기"
+                            description="받은 알림을 한곳에서 확인해요"
+                            badge={unreadBadge}
+                            onPress={() => router.push('/notifications')}
                         />
                     </View>
 
