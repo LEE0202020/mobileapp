@@ -1,4 +1,4 @@
-import type { BoardId } from './community.type';
+import type { BoardId, PostPlace } from './community.type';
 
 /** 백엔드 커뮤니티 API 응답 형식 (backapp/src/app/schema 기준) */
 
@@ -7,10 +7,11 @@ export type PostSort = 'latest' | 'popular';
 export interface PostFeedItemResponse {
     id: number;
     category: Exclude<BoardId, 'all'>;
-    authorTag: string;
     prefix: string;
     title: string;
     authorName: string;
+    /** 프로필 사진이 없으면 null */
+    authorImageUrl: string | null;
     thumbnailUrl: string | null;
     likeCount: number;
     commentCount: number;
@@ -30,7 +31,7 @@ export interface PostDetailResponse extends PostFeedItemResponse {
     content: string;
     photos: string[];
     videos: { url: string; duration: number }[];
-    place: { name: string; address: string; latitude: number | null; longitude: number | null } | null;
+    places: PostPlace[];
     poll: {
         question: string;
         options: { text: string; votes: number }[];
@@ -50,7 +51,7 @@ export interface PostEditResponse {
     content: string;
     photos: { id: number; url: string }[];
     videos: { id: number; url: string; duration: number }[];
-    place: { name: string; address: string; latitude: number | null; longitude: number | null } | null;
+    places: PostPlace[];
     poll: {
         question: string;
         options: string[];
@@ -69,7 +70,7 @@ export interface PostUpdateRequest {
     isPublic: boolean;
     photos: { key: string; url: string; thumbUrl: string | null }[];
     videos: { key: string; url: string; duration: number }[];
-    place: { name: string; address: string; latitude: number | null; longitude: number | null } | null;
+    places: PostPlace[];
     poll: { question: string; options: string[]; allowMultiple: boolean } | null;
     keepPhotoIds: number[];
     keepVideoIds: number[];
@@ -91,6 +92,7 @@ export interface UploadedFileResponse {
 export interface CommentResponse {
     id: number;
     authorName: string;
+    authorImageUrl: string | null;
     content: string;
     isSecret: boolean;
     isMine: boolean;

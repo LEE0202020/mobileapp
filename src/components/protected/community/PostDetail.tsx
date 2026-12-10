@@ -3,10 +3,9 @@ import { Pressable, ScrollView, Text, View, type ScrollViewInstance } from 'reac
 
 import PullToRefresh from '@/components/common/PullToRefresh';
 import { getBoard } from '@/constants/protected/community/feed';
-import { formatPostTime } from '@/lib/format';
-import { openKakaoMap } from '@/lib/kakaoMap';
+import { formatRelativeTime } from '@/lib/format';
 import { openSearch } from '@/lib/protected/community/navigation';
-import type { Post, PostPlace } from '@/types/community/community.type';
+import type { Post } from '@/types/community/community.type';
 
 import BottomSheet from './BottomSheet';
 import CommunityCommentForm from './CommunityCommentForm';
@@ -16,10 +15,9 @@ import CommunityLikeButton from './CommunityLikeButton';
 import EncouragementBanner from './EncouragementBanner';
 import PostContent from './PostContent';
 import PostPoll from './PostPoll';
-import PostPlaceMap from './PostPlaceMap';
 import PostPollResult from './PostPollResult';
 import PostTag from './PostTag';
-import { showToast } from './Toast';
+import ProfileAvatar from './ProfileAvatar';
 
 interface PostDetailProps {
     post: Post;
@@ -29,9 +27,8 @@ interface PostDetailProps {
     likeCount: number;
     onToggleLike: () => void;
     comments: ReactNode;
-    /** 없으면 댓글 입력창을 열지 않고 onCommentUnavailable 을 호출합니다. */
-    onSubmitComment?: (body: string) => void;
-    onCommentUnavailable?: () => void;
+    /** 등록에 실패하면 reject 합니다. 그러면 입력창을 닫지 않습니다. */
+    onSubmitComment: (body: string) => void | Promise<unknown>;
     /** 내 글이면 넘깁니다. 없으면 수정 버튼을 숨깁니다. */
     onEdit?: () => void;
     /** 내 글이면 넘깁니다. 삭제 확인 후 호출합니다. */
@@ -58,47 +55,6 @@ function AuthorAction({ label, onPress, disabled }: { label: string; onPress: ()
     );
 }
 
-/** 첨부한 장소. 지도·장소 이름·주소 어디를 눌러도 카카오맵(앱, 없으면 웹)에서 엽니다. */
-function PostPlaceLink({ place }: { place: PostPlace }) {
-    const open = () => {
-        openKakaoMap(place).catch(() => showToast('카카오맵을 열지 못했어요.'));
-    };
-    const label = `${place.name} 카카오맵에서 보기`;
-
-    return (
-        <View className="gap-[8px]">
-            {place.latitude != null && place.longitude != null && (
-                <Pressable accessibilityRole="link" accessibilityLabel={label} onPress={open}>
-                    <PostPlaceMap name={place.name} latitude={place.latitude} longitude={place.longitude} />
-                    {/* 지도(WebView)가 누름을 가로채지 않게 위를 덮습니다. */}
-                    <View className="absolute inset-0" />
-                </Pressable>
-            )}
-            <Pressable
-                accessibilityRole="link"
-                accessibilityLabel={label}
-                onPress={open}
-                hitSlop={6}
-                className="flex-row items-center justify-between gap-[8px] rounded-[10px] py-[4px] active:bg-field"
-            >
-                <View className="flex-1">
-                    <Text onPress={open} className="font-pretendard-bold text-[13px] text-body underline">
-                        📍 {place.name}
-                    </Text>
-                    {place.address ? (
-                        <Text onPress={open} className="mt-[2px] font-pretendard text-[12px] text-muted underline">
-                            {place.address}
-                        </Text>
-                    ) : null}
-                </View>
-                <Text onPress={open} className="font-pretendard-bold text-[12px] text-brand-deep">
-                    카카오맵 ›
-                </Text>
-            </Pressable>
-        </View>
-    );
-}
-
 export default function PostDetail({
     post,
     showPollResult,
@@ -107,7 +63,6 @@ export default function PostDetail({
     onToggleLike,
     comments,
     onSubmitComment,
-    onCommentUnavailable,
     onEdit,
     onDelete,
     deleting,
@@ -136,15 +91,13 @@ export default function PostDetail({
                         {post.title}
                     </Text>
                     <View className="mt-[12px] flex-row items-center">
-                        <View className="h-[37px] w-[37px] items-center justify-center rounded-full bg-mint">
-                            <Text className="text-[18px]">{post.author.emoji}</Text>
-                        </View>
+                        <ProfileAvatar uri={post.author.imageUrl} size={37} />
                         <View className="ml-[11px] flex-1">
                             <Text className="font-pretendard text-[14px] leading-[20px] text-muted">
-                                {post.author.nickname} | {post.author.role}
+                                {post.author.nickname}
                             </Text>
                             <Text className="mt-[2px] font-pretendard text-[11px] leading-[16px] text-faint">
-                                {post.timeLabel ?? formatPostTime(post.createdAt)}
+                                {post.timeLabel ?? formatRelativeTime(post.createdAt)}
                                 {'  '}조회 {post.viewCount}
                             </Text>
                         </View>
@@ -166,13 +119,9 @@ export default function PostDetail({
 
                 <View className="gap-[18px] border-b border-line pb-[19px] pt-[17px]">
                     <PostContent post={post} />
-                    {(post.poll || post.place) && (
-                        <View className="gap-[10px] px-[16px]">
-                            {post.poll &&
-                                (showPollResult ? <PostPollResult poll={post.poll} /> : <PostPoll poll={post.poll} />)}
-                            {post.place && (
-                                <PostPlaceLink place={post.place} />
-                            )}
+                    {post.poll && (
+                        <View className="px-[16px]">
+                            {showPollResult ? <PostPollResult poll={post.poll} /> : <PostPoll poll={post.poll} />}
                         </View>
                     )}
                     {post.tags.length > 0 && (
@@ -187,11 +136,11 @@ export default function PostDetail({
                 <View onLayout={(event) => (commentsY.current = event.nativeEvent.layout.y)}>{comments}</View>
             </ScrollView>
 
-            {writing && onSubmitComment ? (
+            {writing ? (
                 <CommunityCommentForm
                     onClose={() => setWriting(false)}
-                    onSubmit={(body) => {
-                        onSubmitComment(body);
+                    onSubmit={async (body) => {
+                        await onSubmitComment(body);
                         setWriting(false);
                         scrollRef.current?.scrollTo({ y: commentsY.current, animated: true });
                     }}
@@ -201,7 +150,7 @@ export default function PostDetail({
                     <CommunityLikeButton liked={liked} count={likeCount} onPress={onToggleLike} />
                     <Pressable
                         accessibilityRole="button"
-                        onPress={() => (onSubmitComment ? setWriting(true) : onCommentUnavailable?.())}
+                        onPress={() => setWriting(true)}
                         className="h-[40px] w-[97px] items-center justify-center rounded-full border border-outline active:bg-thumb"
                     >
                         <Text className="font-pretendard-bold text-[14px] text-ink">댓글쓰기</Text>

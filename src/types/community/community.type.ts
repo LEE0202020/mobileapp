@@ -1,18 +1,18 @@
 export type BoardId = 'all' | 'pregnancy' | 'parenting' | 'neighborhood' | 'health' | 'living';
 
-export type FeedTab = 'all' | 'popular' | 'latest';
+export type FeedTab = 'latest' | 'popular';
 
 export interface Board {
     id: BoardId;
-    emoji: string;
     label: string;
 }
 
 export interface Author {
     nickname: string;
-    role: string;
     /** 프로필 이모지 */
     emoji: string;
+    /** 프로필 사진. 없으면 기본 아이콘을 보여줍니다. */
+    imageUrl?: string | null;
 }
 
 export interface PostMedia {
@@ -24,6 +24,10 @@ export interface PostMedia {
     /** 원본 크기(px). 알 수 없으면 없습니다. */
     width?: number;
     height?: number;
+    /** 웹에서 정한 사진 폭(본문 폭의 %). 없으면 전체 폭입니다. */
+    size?: 25 | 50 | 75 | 100;
+    /** 폭을 줄인 사진의 정렬. 없으면 가운데입니다. */
+    align?: 'left' | 'right';
     /** 서버에 이미 올라가 있는 첨부의 id. 없으면 기기에서 새로 고른 파일입니다. */
     serverId?: number;
     /** 동영상 길이(초) */
@@ -46,7 +50,14 @@ export interface MediaBlock {
     media: PostMedia;
 }
 
-export type PostBlock = TextBlock | MediaBlock;
+/** 본문에 넣은 장소 */
+export interface PlaceBlock {
+    id: string;
+    type: 'place';
+    place: PostPlace;
+}
+
+export type PostBlock = TextBlock | MediaBlock | PlaceBlock;
 
 export interface Poll {
     /** 서버 글에만 있는 투표 질문 */
@@ -61,7 +72,7 @@ export interface Poll {
 
 export interface PostComment {
     id: string;
-    author: Pick<Author, 'nickname' | 'emoji'>;
+    author: Pick<Author, 'nickname' | 'emoji' | 'imageUrl'>;
     body: string;
     createdAt: string;
 }
@@ -96,12 +107,11 @@ export interface Post {
     /** 댓글 내용 없이 개수만 아는 서버 목록용 */
     commentCount?: number;
     poll?: Poll;
-    place?: PostPlace;
     /** 현재 사용자가 작성한 글 */
     isMine?: boolean;
 }
 
 export type NewPost = Pick<
     Post,
-    'boardId' | 'prefix' | 'title' | 'body' | 'media' | 'blocks' | 'poll' | 'place'
+    'boardId' | 'prefix' | 'title' | 'body' | 'media' | 'blocks' | 'poll'
 >;
