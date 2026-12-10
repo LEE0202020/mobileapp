@@ -74,7 +74,7 @@ export function SymptomStatus({ error, onRetry }: { error: Error | null; onRetry
 
 const styles = StyleSheet.create({
     safe: { flex: 1, backgroundColor: palette.surface },
-    body: { flex: 1, backgroundColor: palette.background },
+    body: { flex: 1, backgroundColor: palette.surface },
     // 태블릿에서는 가운데 열로 보이도록 최대 너비를 둡니다.
     content: { width: '100%', maxWidth: 640, alignSelf: 'center', padding: 16, paddingBottom: 32, gap: 12 },
     loading: { paddingVertical: 64 },
