@@ -13,7 +13,7 @@ import { layout } from '@/styles/tokens';
 
 export type MainTabKey = 'home' | 'records' | 'shop' | 'symptoms' | 'community';
 
-const PREGNANCY_PATH = /^\/pregnancies\/(\d+)(?:\/(records|symptoms))?\/?$/;
+const PREGNANCY_PATH = /^\/pregnancies\/(\d+)(?:\/(records|symptoms)(?:\/\d+)?)?\/?$/;
 
 /**
  * 공통 푸터를 보여줄 5개 화면(홈·진료기록·베이비샵·증상일지·커뮤니티)인지 판별합니다.
