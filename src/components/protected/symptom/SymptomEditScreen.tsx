@@ -32,9 +32,9 @@ export default function SymptomEditScreen() {
         },
     });
 
-    const { guardian } = useGuardianView(pregnancyId);
-    // 보호자는 수정 화면 대신 목록을 봅니다.
-    if (guardian) return <Redirect href={symptomListHref(pregnancyId)} />;
+    const { guardian, ended } = useGuardianView(pregnancyId);
+    // 보호자와 종료된 임신은 수정 화면 대신 목록을 봅니다.
+    if (guardian || ended) return <Redirect href={symptomListHref(pregnancyId)} />;
 
     const detail = query.data;
     if (!detail) return <SymptomStatus error={query.error} onRetry={() => query.refetch()} />;

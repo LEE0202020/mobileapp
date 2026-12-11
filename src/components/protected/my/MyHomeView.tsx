@@ -9,10 +9,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getPosts } from '@/api/community/communityFeed.api';
 import { getPregnancyHomeApi } from '@/api/pregnancies/pregnancy-home.api';
 import { getCareContextApi, getMyDashboardApi } from '@/api/user/user.api';
+import AppHeader from '@/components/common/AppHeader';
 import PullToRefresh from '@/components/common/PullToRefresh';
 import HelpBanner from '@/components/protected/facilities/HelpBanner';
-import GuardianReadOnlyBanner from '@/components/protected/GuardianReadOnlyBanner';
+import ReadOnlyBanner from '@/components/protected/ReadOnlyBanner';
 import HomeHeader from '@/components/protected/my/HomeHeader';
+import EndedPregnanciesEntry from '@/components/protected/pregnancy/ended/EndedPregnanciesEntry';
 import HomeGuideInfo from '@/components/protected/pregnancy-guide/HomeGuideInfo';
 import { useGuardianView } from '@/hooks/pregnancy/useGuardianView';
 import { useCountUp } from '@/hooks/use-count-up';
@@ -112,7 +114,7 @@ function Stat({ image, imageSize = 30, bg, label, value, onPress }: {
     imageSize?: number;
     bg: string;
     label: string;
-    value: number | null;
+    value: number | string | null;
     onPress: () => void;
 }) {
     return (
@@ -154,7 +156,10 @@ function PregnancySection({ home, canWrite }: { home: PregnancyHomeDTO; canWrite
     const weeks = `${home.gestational_weeks}주 ${home.gestational_days}일`;
     const progress = Math.min(100, Math.max(0, ((home.gestational_weeks * 7 + home.gestational_days) / 280) * 100));
     const next = home.upcoming_schedules[0];
-    const calendar = `/pregnancies/${home.pregnancy_id}/calendar`;
+    const ended = home.pregnancy_status !== 'PREBIRTH';
+    // 종료된 임신의 캘린더는 이번 달이 아니라 마지막 기록이 있는 달부터 보여 줍니다.
+    const lastDate = ended ? (home.last_schedule_date ?? home.ended_on) : null;
+    const calendar = `/pregnancies/${home.pregnancy_id}/calendar${lastDate ? `?date=${lastDate}` : ''}`;
     const babyNames = home.fetuses.map((fetus) => fetus.fetus_name).join(' & ');
 
     return (
@@ -162,7 +167,7 @@ function PregnancySection({ home, canWrite }: { home: PregnancyHomeDTO; canWrite
             <View className="flex-row rounded-[20px] bg-surface px-[8px] py-[16px]">
                 <Stat image={statImages.symptom} imageSize={24} bg="#FDE8EC" label="증상일지" value={home.counts.symptom_records} onPress={() => go(`/pregnancies/${home.pregnancy_id}/symptoms`)} />
                 <Stat image={statImages.record} bg={colors.mint} label="병원 기록" value={home.counts.prenatal_records} onPress={() => go(`/pregnancies/${home.pregnancy_id}/records`)} />
-                <Stat image={statImages.schedule} bg="#E6EEFD" label="이달 일정" value={home.counts.month_schedules} onPress={() => go(calendar)} />
+                <Stat image={statImages.schedule} bg="#E6EEFD" label={ended ? '일정' : '이달 일정'} value={ended ? '보기' : home.counts.month_schedules} onPress={() => go(calendar)} />
             </View>
 
             <Card>
@@ -182,9 +187,9 @@ function PregnancySection({ home, canWrite }: { home: PregnancyHomeDTO; canWrite
                     )}
                 </View>
                 <Text className="mt-[18px] font-pretendard text-[12px] text-muted">
-                    지금 {babyNames || '아기'}는
+                    {ended ? '함께한 시간' : `지금 ${babyNames || '아기'}는`}
                 </Text>
-                <Text className="mt-[6px] font-pretendard-extrabold text-[21px] text-ink">{weeks} 이에요</Text>
+                <Text className="mt-[6px] font-pretendard-extrabold text-[21px] text-ink">{ended ? weeks : `${weeks} 이에요`}</Text>
                 <View className="mx-[12px] mt-[22px]">
                     {/* 폭이 0인 칸 위에 말풍선과 동그라미를 가운데 맞춰, 진행률 위치에 정확히 놓습니다. */}
                     <View className="h-[36px] flex-row">
@@ -217,12 +222,14 @@ function PregnancySection({ home, canWrite }: { home: PregnancyHomeDTO; canWrite
                         <Text key={label} className="font-pretendard text-[10.5px] text-faint">{label}</Text>
                     ))}
                 </View>
-                <Pressable accessibilityRole="link" onPress={() => go('/pregnancy-guide')} className="mt-[18px] items-center">
-                    <Text className="font-pretendard-bold text-[13px] text-brand-deep">주차별 가이드 보기 ›</Text>
-                </Pressable>
+                {!ended && (
+                    <Pressable accessibilityRole="link" onPress={() => go('/pregnancy-guide')} className="mt-[18px] items-center">
+                        <Text className="font-pretendard-bold text-[13px] text-brand-deep">주차별 가이드 보기 ›</Text>
+                    </Pressable>
+                )}
             </Card>
 
-            <Card>
+            {!ended && <Card>
                 <SectionHeader title="다가오는 일정" onMore={() => go(calendar)} />
                 {next ? (
                     <Pressable
@@ -249,7 +256,7 @@ function PregnancySection({ home, canWrite }: { home: PregnancyHomeDTO; canWrite
                         <Text className="font-pretendard text-[13px] text-muted">예정된 일정이 없어요.</Text>
                     </View>
                 )}
-            </Card>
+            </Card>}
         </>
     );
 }
@@ -427,10 +434,12 @@ export default function MyHomeView({ pregnancyId: routePregnancyId }: { pregnanc
         retry: shouldRetry,
     });
 
-    const { canWrite } = useGuardianView(pregnancyId);
+    const { canWrite, ended: ownEnded } = useGuardianView(pregnancyId);
 
     const registered = pregnancyId !== undefined;
     const data = home.data;
+    // 종료된 임신(보호자가 보는 산모의 임신 포함)은 지난 기록이므로 남은 날짜나 응원 문구를 보여 주지 않습니다.
+    const ended = ownEnded || (data !== undefined && data.pregnancy_status !== 'PREBIRTH');
     const title = registered ? (data?.fetuses.map((fetus) => fetus.fetus_name).join(' & ') || '우리 아기') : '반가워요!';
     const dday = data ? daysUntil(data.due_date) : null;
     const bubble = registered
@@ -440,18 +449,25 @@ export default function MyHomeView({ pregnancyId: routePregnancyId }: { pregnanc
     return (
         <View className="flex-1 items-center bg-canvas">
             <View className="flex-1 bg-mint-soft" style={{ width: '100%', maxWidth: layout.maxWidth }}>
-                <HomeHeader pregnancyId={pregnancyId} />
-                <GuardianReadOnlyBanner pregnancyId={pregnancyId} className="mx-[16px] mt-[4px]" />
+                {/* 종료된 내 임신은 모아보기에서 들어온 화면이라 홈 헤더 대신 뒤로 가기가 있는 헤더를 씁니다. */}
+                {ownEnded ? (
+                    <View style={{ paddingTop: insets.top }}>
+                        <AppHeader title="종료된 임신 기록" />
+                    </View>
+                ) : (
+                    <HomeHeader pregnancyId={pregnancyId} />
+                )}
+                <ReadOnlyBanner pregnancyId={pregnancyId} className="mx-[16px] mt-[4px]" />
                 <ScrollView
                     refreshControl={<PullToRefresh />}
                     showsVerticalScrollIndicator={false}
                     contentContainerStyle={{ paddingTop: 12, paddingBottom: 40 + insets.bottom }}
                 >
                     <View className="flex-row items-end gap-[14px] px-[24px]">
-                        <View>
+                        {!ended && <View>
                             <Text className="font-pretendard-medium text-[11px] tracking-[0.5px] text-body">{MONTHS[now.getMonth()]}</Text>
                             <Text className="mt-[4px] font-pretendard-bold text-[21px] text-ink">{String(now.getDate()).padStart(2, '0')}</Text>
-                        </View>
+                        </View>}
                         <Text numberOfLines={1} className="shrink font-pretendard-extrabold text-[32px] text-ink">{title}</Text>
                     </View>
 
@@ -459,7 +475,9 @@ export default function MyHomeView({ pregnancyId: routePregnancyId }: { pregnanc
                         <View className="mt-[12px] flex-row px-[24px]">
                             <View className="flex-row items-center gap-[6px] rounded-full bg-surface px-[12px] py-[6px]">
                                 <Ionicons name="calendar-outline" size={13} color={colors['brand-deep']} />
-                                <Text className="font-pretendard-semibold text-[12px] text-ink">예정일 {dotDate(data.due_date)}</Text>
+                                <Text className="font-pretendard-semibold text-[12px] text-ink">
+                                    {ended ? `종료일 ${data.ended_on ? dotDate(data.ended_on) : '정보 없음'}` : `예정일 ${dotDate(data.due_date)}`}
+                                </Text>
                             </View>
                         </View>
                     )}
@@ -473,15 +491,15 @@ export default function MyHomeView({ pregnancyId: routePregnancyId }: { pregnanc
                         >
                             <Image source={babyImage} contentFit="contain" accessibilityLabel="아기 캐릭터" style={{ width: 194, height: 194 }} />
                         </View>
-                        <View className="absolute right-[16px] top-0 items-center">
+                        {!ended && <View className="absolute right-[16px] top-0 items-center">
                             <View className="max-w-[210px] rounded-[14px] bg-brand px-[14px] py-[9px]">
                                 <Text className="text-center font-pretendard-semibold text-[13px] leading-[18px] text-white">{bubble}</Text>
                             </View>
                             <View className="mr-[62px] h-[14px] w-[14px] self-end rounded-[2px] bg-brand" style={{ marginTop: -7, transform: [{ rotate: '45deg' }] }} />
-                        </View>
+                        </View>}
                     </View>
 
-                    {registered && data && (
+                    {registered && data && !ended && (
                         <MeetCountdown weeks={data.gestational_weeks} days={data.gestational_days} dday={dday ?? 0} />
                     )}
 
@@ -501,13 +519,15 @@ export default function MyHomeView({ pregnancyId: routePregnancyId }: { pregnanc
                                 {canWrite && <CareTeamCard />}
                             </>
                         )}
-                        <PopularPosts />
-                        <HomeGuideInfo />
+                        {!ownEnded && <PopularPosts />}
+                        {!ownEnded && <HomeGuideInfo />}
+                        {/* 내 임신을 보는 홈에서만 보여 줍니다. (보호자가 보는 산모 홈, 종료된 임신 제외) */}
+                        {(canWrite || !registered) && <EndedPregnanciesEntry />}
                         <HelpBanner />
                     </View>
                 </ScrollView>
 
-                {/* 스크롤해도 오른쪽 아래(푸터 바로 위)에 떠 있는 바로가기 버튼 */}
+                {!ownEnded && <>{/* 스크롤해도 오른쪽 아래(푸터 바로 위)에 떠 있는 바로가기 버튼 */}
                 <Pressable
                     accessibilityRole="button"
                     accessibilityLabel="주변 산부인과 찾기"
@@ -525,7 +545,7 @@ export default function MyHomeView({ pregnancyId: routePregnancyId }: { pregnanc
                     <Text className="mt-[4px] text-center font-pretendard-bold text-[11px] leading-[14px] text-white">
                         {'주변 산부인과\n찾기'}
                     </Text>
-                </Pressable>
+                </Pressable></>}
             </View>
         </View>
     );

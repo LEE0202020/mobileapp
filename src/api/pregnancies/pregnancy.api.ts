@@ -1,9 +1,11 @@
+import { apiRequest } from '@/api/client';
 import { authFetch } from '@/lib/authFetch';
 import type { ApiResponseDTO } from '@/types/common/common.type';
 import type {
     FetusVO,
     PregnancyCreateRequestDTO,
     PregnancyCreateResponseDTO,
+    PregnancyEndRequestDTO,
     PregnancyHomeFetusesDTO,
     PregnancyUpdateRequestDTO,
     PregnancyUpdateResponseDTO,
@@ -67,3 +69,7 @@ export const updatePregnancyApi = async (
     if (!response.ok) throw new Error(await readErrorMessage(response, '임신 정보 수정에 실패했습니다.'));
     return response.json();
 };
+
+/** 임신을 종료합니다. 종료 사유와 종료일을 보내면 바로 종료되고, 되돌릴 수 없습니다. */
+export const endPregnancyApi = ({ pregnancyId, ...body }: PregnancyEndRequestDTO & { pregnancyId: number }) =>
+    apiRequest<PregnancyCreateResponseDTO>(`/pregnancies/${pregnancyId}/end`, { method: 'POST', body });

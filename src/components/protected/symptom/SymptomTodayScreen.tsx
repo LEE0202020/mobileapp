@@ -22,10 +22,10 @@ export default function SymptomTodayScreen() {
         retry: shouldRetry,
     });
 
-    const { guardian } = useGuardianView(pregnancyId);
+    const { guardian, ended } = useGuardianView(pregnancyId);
 
-    // 보호자는 작성 화면 대신 목록을 봅니다.
-    if (guardian) return <Redirect href={symptomListHref(pregnancyId)} />;
+    // 보호자와 종료된 임신은 작성 화면 대신 목록을 봅니다.
+    if (guardian || ended) return <Redirect href={symptomListHref(pregnancyId)} />;
     if (!query.data) return <SymptomStatus error={query.error} onRetry={() => query.refetch()} />;
     return <TodayForm pregnancyId={pregnancyId} data={query.data} />;
 }

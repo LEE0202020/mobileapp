@@ -9,7 +9,7 @@ import { getPrenatalRecord, getPrenatalRecords, prenatalRecordKey } from '@/api/
 import AppHeader from '@/components/common/AppHeader';
 import PullToRefresh from '@/components/common/PullToRefresh';
 import HelpBanner from '@/components/protected/facilities/HelpBanner';
-import GuardianReadOnlyBanner from '@/components/protected/GuardianReadOnlyBanner';
+import ReadOnlyBanner from '@/components/protected/ReadOnlyBanner';
 import { useGuardianView } from '@/hooks/pregnancy/useGuardianView';
 import { formatDayTitle, formatIsoTime, kstDateKey } from '@/lib/calendar/date';
 import { colors } from '@/styles/tokens';
@@ -26,7 +26,7 @@ function Frame({ title, children, onBack }: { title: string; children: ReactNode
     return <View className="flex-1 bg-white" style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
         <AppHeader title={title} onBack={onBack} />
         <ScrollView contentContainerClassName="gap-3 px-4 pb-8 pt-5" refreshControl={<PullToRefresh />}>
-            <GuardianReadOnlyBanner pregnancyId={pregnancyId} />
+            <ReadOnlyBanner pregnancyId={pregnancyId} />
             {children}
             <HelpBanner />
         </ScrollView>

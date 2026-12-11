@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ApiError } from '@/api/client';
 import AppHeader from '@/components/common/AppHeader';
 import PullToRefresh from '@/components/common/PullToRefresh';
-import GuardianReadOnlyBanner from '@/components/protected/GuardianReadOnlyBanner';
+import ReadOnlyBanner from '@/components/protected/ReadOnlyBanner';
 
 import SymptomButton from './SymptomButton';
 import { common, palette } from './symptomStyles';
@@ -37,7 +37,7 @@ export default function SymptomScreenFrame({
                     // 강도 슬라이더를 끄는 동안에는 새로고침이 끼어들지 않게 합니다.
                     refreshControl={<PullToRefresh enabled={scrollEnabled} />}
                 >
-                    <GuardianReadOnlyBanner pregnancyId={pregnancyId} />
+                    <ReadOnlyBanner pregnancyId={pregnancyId} />
                     {children}
                 </ScrollView>
             </KeyboardAvoidingView>

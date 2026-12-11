@@ -28,9 +28,12 @@ export function getSymptomListApi(
     return apiRequest<SymptomListResponseDTO>(`${basePath(pregnancyId)}/symptoms?${query}`, { signal });
 }
 
-/** 이번 달 증상 요약 */
-export const getSymptomSummaryApi = (pregnancyId: string, signal?: AbortSignal) =>
-    apiRequest<SymptomSummaryResponseDTO>(`${basePath(pregnancyId)}/symptoms/summary`, { signal });
+/** 월 증상 요약. 연·월을 주지 않으면 이번 달입니다. */
+export const getSymptomSummaryApi = (
+    pregnancyId: string,
+    signal?: AbortSignal,
+    yearMonth?: { year: number; month: number },
+) => apiRequest<SymptomSummaryResponseDTO>(`${basePath(pregnancyId)}/symptoms/summary`, { query: yearMonth, signal });
 
 /** 오늘의 기록 + 최근 증상 기록 */
 export const getSymptomTodayApi = (pregnancyId: string, signal?: AbortSignal) =>

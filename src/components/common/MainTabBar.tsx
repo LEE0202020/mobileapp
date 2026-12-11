@@ -34,7 +34,7 @@ export function getMainTab(pathname: string): { tab: MainTabKey; pregnancyId?: s
  * 레이아웃에 한 번만 두는 공통 푸터.
  * 화면과 함께 넘어가지 않으므로, 이동할 때는 선택된 탭 표시만 바뀝니다.
  */
-export default function MainTabBar({ pathname = '' }: { pathname?: string }) {
+export default function MainTabBar({ pathname = '', ended = false }: { pathname?: string; ended?: boolean }) {
     const insets = useSafeAreaInsets();
     const current = getMainTab(pathname);
     const pathPregnancyId = current?.pregnancyId;
@@ -102,13 +102,35 @@ export default function MainTabBar({ pathname = '' }: { pathname?: string }) {
         },
     ];
 
+    // 종료된 임신에서는 그 임신의 기록을 오가는 메뉴만 보여 줍니다. 현재 임신으로는 뒤로 가기로 돌아갑니다.
+    const endedItems: readonly BottomNavigationItem[] = [
+        {
+            key: 'home',
+            label: '임신 기록',
+            renderIcon: (color) => <Ionicons name="folder-open-outline" size={21} color={color} />,
+            href: pregnancyHref(),
+        },
+        {
+            key: 'symptoms',
+            label: '증상일지',
+            renderIcon: (color) => <Feather name="heart" size={21} color={color} />,
+            href: pregnancyHref('symptoms'),
+        },
+        {
+            key: 'records',
+            label: '검진 기록',
+            renderIcon: (color) => <Ionicons name="document-text-outline" size={22} color={color} />,
+            href: pregnancyHref('records'),
+        },
+    ];
+
     return (
         <View className="items-center bg-canvas">
             <View
                 className="w-full bg-surface web:border-x web:border-line-strong"
                 style={{ maxWidth: layout.maxWidth, paddingBottom: insets.bottom }}
             >
-                <BottomNavigation items={items} activeKey={current?.tab ?? null} />
+                <BottomNavigation items={ended ? endedItems : items} activeKey={current?.tab ?? null} />
             </View>
         </View>
     );
