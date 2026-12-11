@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { filterArticles } from '@/lib/protected/pregnancy-guide/article-search';
 import { usePolicyCount } from '@/hooks/protected/pregnancy-guide/useSupportPolicies';
 import {
     EMPTY_FILTERS, toPolicyParams, type SearchFilters,
@@ -17,11 +18,11 @@ interface FilterSheetProps {
     onSearch: (filters: SearchFilters) => void;
 }
 
-// 관심분야 버튼. 임신준비·임신생활은 분류(하나만), 돌봄·여가지원은 지원 분야입니다.
+// 관심분야 버튼. 임신준비·임신생활·출산준비는 분류(하나만), 여가지원은 지원 분야입니다.
 const TOPICS = [
     { label: '임신준비', stage: '임신 준비' },
     { label: '임신생활', stage: '임신' },
-    { label: '돌봄지원', interest: '돌봄지원' },
+    { label: '출산준비', stage: '출산' },
     { label: '여가지원', interest: '여가지원' },
 ] as const;
 
@@ -70,7 +71,8 @@ export default function FilterSheet({ filters, keyword, onClose, onSearch }: Fil
 
     const params = toPolicyParams(draft, keyword);
     const count = usePolicyCount(params, true);
-    const total = params ? count.data : 0;
+    // 지원 정책 건수와 함께 보여 줄 안내 글 건수
+    const total = params ? (count.data === undefined ? undefined : count.data + filterArticles(draft, keyword).length) : filterArticles(draft, keyword).length;
 
     const [openList, setOpenList] = useState<'sido' | 'sigungu' | null>(null);
     const options = openList === 'sido' ? REGIONS : ['전체', ...(DISTRICTS[draft.sido] ?? [])];

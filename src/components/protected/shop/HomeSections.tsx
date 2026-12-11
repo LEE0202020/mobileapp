@@ -89,18 +89,20 @@ export function PopularSection({ products }: { products: ProductDTO[] }) {
     );
 }
 
-// 처음 만나는, 우리 아기 베스트 (연한 민트 배경)
-export function BabyBestSection({ products, hasMore, loading, onMore }: { products: ProductDTO[]; hasMore: boolean; loading: boolean; onMore: () => void }) {
+// 처음 만나는, 우리 아기 베스트 (연한 민트 배경). 처음엔 4개만 보이고 "더보기"를 누르면 모두 보입니다.
+export function BabyBestSection({ products }: { products: ProductDTO[] }) {
+    const [expanded, setExpanded] = useState(false);
+
     return (
         <View className="bg-[#E3F8F4] px-[16px] py-[36px]">
             <SectionTitle title="처음 만나는, 우리 아기 베스트" description="작은 일상에 포근함을 더하는 인기 아이템" />
             <View className="mt-[28px]">
                 <ProductGrid>
-                    {products.map((product) => <ProductCard key={product.id} product={product} showLabel={false} className="w-[48%]" />)}
+                    {(expanded ? products : products.slice(0, 4)).map((product) => <ProductCard key={product.id} product={product} showLabel={false} className="w-[48%]" />)}
                 </ProductGrid>
             </View>
-            {hasMore && (
-                <Button variant={ButtonVariantEnum.OUTLINE} size={ButtonSizeEnum.LARGE} fullWidth disabled={loading} onPress={onMore} className="mt-[32px]">{loading ? "불러오는 중..." : "더보기"}</Button>
+            {products.length > 4 && (
+                <Button variant={ButtonVariantEnum.OUTLINE} size={ButtonSizeEnum.LARGE} fullWidth onPress={() => setExpanded(!expanded)} className="mt-[32px]">{expanded ? "접기" : "더보기"}</Button>
             )}
         </View>
     );

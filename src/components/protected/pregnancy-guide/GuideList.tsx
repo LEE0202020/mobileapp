@@ -5,14 +5,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import Loading from '@/components/common/Loading';
 import PullToRefresh from '@/components/common/PullToRefresh';
+import ArticleBlock from '@/components/protected/pregnancy-guide/ArticleList';
 import FilterSheet from '@/components/protected/pregnancy-guide/FilterSheet';
 import PolicyCard from '@/components/protected/pregnancy-guide/PolicyCard';
 import { usePolicyFeed } from '@/hooks/protected/pregnancy-guide/useSupportPolicies';
+import { filterArticles } from '@/lib/protected/pregnancy-guide/article-search';
 import { EMPTY_FILTERS, toPolicyParams } from '@/lib/protected/pregnancy-guide/policy-search';
 import { colors } from '@/styles/tokens';
 import type { SupportSort } from '@/types/support/support.type';
 
-/** 전체보기: 검색창, 상세정보 필터, 지원 정책 목록 */
+/** 임신 준비·임신 생활·출산 준비 안내 글과 지원 혜택(정책)을 함께 보여 주고, 상세정보로 걸러 봅니다. */
 export default function GuideList() {
     const insets = useSafeAreaInsets();
     const [text, setText] = useState('');
@@ -21,6 +23,7 @@ export default function GuideList() {
     const [sort, setSort] = useState<SupportSort>('LATEST');
     const [sheetOpen, setSheetOpen] = useState(false);
     const [openId, setOpenId] = useState<number | null>(null);
+    const [openArticleId, setOpenArticleId] = useState<string | null>(null);
 
     // 입력이 멈춘 뒤에 검색합니다. (글자마다 서버를 부르지 않도록)
     useEffect(() => {
@@ -32,6 +35,7 @@ export default function GuideList() {
     const feed = usePolicyFeed(search ? { ...search, sort } : null);
     const policies = search ? (feed.data?.policies ?? []) : [];
     const total = search ? feed.data?.totalCount : 0;
+    const articles = filterArticles(filters, keyword);
     const filterCount = (filters.stage ? 1 : 0) + filters.interests.length + (filters.sido && filters.sigungu ? 1 : 0);
 
     const empty = search && feed.isPending ? (
@@ -40,8 +44,8 @@ export default function GuideList() {
         <Pressable accessibilityRole="button" onPress={() => void feed.refetch()} className="items-center py-[48px]">
             <Text className="text-center font-pretendard text-[13px] text-muted">{feed.error.message} 다시 시도</Text>
         </Pressable>
-    ) : (
-        <Text className="py-[48px] text-center font-pretendard text-[13px] text-muted">조건에 맞는 지원 정보가 없어요.</Text>
+    ) : articles.length > 0 ? undefined : (
+        <Text className="py-[48px] text-center font-pretendard text-[13px] text-muted">조건에 맞는 정보가 없어요.</Text>
     );
 
     return (
@@ -76,27 +80,13 @@ export default function GuideList() {
                 </Pressable>
             </View>
 
-            <View className="flex-row items-center justify-between px-[20px] py-[12px]">
-                <Text className="font-pretendard text-[12.5px] text-body">
-                    총 <Text className="font-pretendard-bold text-brand-deep">{total?.toLocaleString('ko-KR') ?? '-'}</Text>
-                </Text>
-                <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="정렬 바꾸기"
-                    hitSlop={10}
-                    onPress={() => setSort(sort === 'LATEST' ? 'DEADLINE' : 'LATEST')}
-                >
-                    <Text className="font-pretendard text-[12.5px] text-body">{sort === 'LATEST' ? '최신순' : '마감 임박순'}</Text>
-                </Pressable>
-            </View>
-
             <FlatList
                 data={policies}
                 keyExtractor={(policy) => String(policy.id)}
                 extraData={openId}
                 keyboardShouldPersistTaps="handled"
                 refreshControl={<PullToRefresh />}
-                contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24 + insets.bottom }}
+                contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24 + insets.bottom }}
                 // 항목들이 흰 상자 하나로 이어져 보이도록 처음과 끝만 둥글게 합니다.
                 renderItem={({ item, index }) => (
                     <View
@@ -111,6 +101,30 @@ export default function GuideList() {
                         </View>
                     </View>
                 )}
+                ListHeaderComponent={
+                    <View>
+                        {articles.length > 0 && (
+                            <View className="mb-[20px]">
+                                <ArticleBlock articles={articles} openId={openArticleId} onToggle={(id) => setOpenArticleId(openArticleId === id ? null : id)} />
+                            </View>
+                        )}
+                        {search && (
+                            <View className="flex-row items-center justify-between px-[4px] pb-[12px] pt-[4px]">
+                                <Text className="font-pretendard-bold text-[15px] text-ink">
+                                    지원 혜택 <Text className="text-brand-deep">{total?.toLocaleString('ko-KR') ?? '-'}</Text>
+                                </Text>
+                                <Pressable
+                                    accessibilityRole="button"
+                                    accessibilityLabel="정렬 바꾸기"
+                                    hitSlop={10}
+                                    onPress={() => setSort(sort === 'LATEST' ? 'DEADLINE' : 'LATEST')}
+                                >
+                                    <Text className="font-pretendard text-[12.5px] text-body">{sort === 'LATEST' ? '최신순' : '마감 임박순'}</Text>
+                                </Pressable>
+                            </View>
+                        )}
+                    </View>
+                }
                 ListEmptyComponent={empty}
                 ListFooterComponent={
                     feed.isFetchingNextPage ? <Loading />
@@ -135,6 +149,7 @@ export default function GuideList() {
                         setFilters(next);
                         setKeyword(text);
                         setOpenId(null);
+                        setOpenArticleId(null);
                         setSheetOpen(false);
                     }}
                 />
