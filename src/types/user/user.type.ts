@@ -1,3 +1,5 @@
+import type { PregnancyEndOutcome } from '@/types/pregnancy/pregnancy.type';
+
 /** 마이페이지(GET /users/me/dashboard) 응답 */
 export interface PregnancySummary {
     id: number;
@@ -9,6 +11,8 @@ export interface PregnancySummary {
     due_date: string | null;
     created_at: string;
     ended_on: string | null;
+    /** 종료 사유. 진행 중이거나 사유를 입력받기 전에 종료된 임신은 없습니다. */
+    end_outcome?: PregnancyEndOutcome | null;
     reference_date: string;
 }
 

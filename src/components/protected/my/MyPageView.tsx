@@ -18,6 +18,7 @@ import { getNotifications, NOTIFICATION_KEY } from '@/api/user/notification.api'
 import ErrorComponent from '@/components/common/ErrorComponent';
 import Loading from '@/components/common/Loading';
 import PullToRefresh from '@/components/common/PullToRefresh';
+import EndPregnancySection from '@/components/protected/my/EndPregnancySection';
 import { formatPhone } from '@/lib/format';
 import { shouldRetry } from '@/lib/query';
 import type { ProfileEditPayload } from '@/types/user/user.type';
@@ -383,6 +384,15 @@ export default function MyPageView() {
                             <Text className="font-pretendard-semibold text-[12px] text-body underline">회원 탈퇴</Text>
                         </Pressable>
                     </View>
+
+                    {ongoing ? (
+                        <EndPregnancySection
+                            key={ongoing.id}
+                            pregnancyId={ongoing.id}
+                            onExpanded={() => scrollRef.current?.scrollToEnd({ animated: true })}
+                            onEnded={() => showToast('임신을 종료했어요')}
+                        />
+                    ) : null}
                 </View>
             </ScrollView>
         );

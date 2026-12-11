@@ -53,7 +53,7 @@ export default function DetailWeekCard({ detail, isToday, onPressRecord, onEdit,
             <Neighbor neighbor={detail.previous} icon="chevron-back" emptyText="이전 기록이 없어요" onPress={onPressRecord} />
             <Neighbor neighbor={detail.next} icon="chevron-forward" emptyText="다음 기록이 아직 없어요" onPress={onPressRecord} />
 
-            {top ? (
+            {top && top.count > 0 ? (
                 <View style={styles.tip}>
                     <Text style={styles.tipTitle}>
                         {withSubjectParticle(getSymptomLabel(top.type))} 이번 주 {top.count}번 기록됐어요

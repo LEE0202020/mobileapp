@@ -25,11 +25,13 @@ import { common, fonts, palette } from './symptomStyles';
 /** 증상 목록 화면: 증상·기간 필터, 날짜별 기록, 월 증상 요약 */
 export default function SymptomListScreen() {
     const { pregnancyId } = useLocalSearchParams<{ pregnancyId: string }>();
-    const [period, setPeriod] = useState(DEFAULT_PERIOD_VALUE);
+    const [pickedPeriod, setPeriod] = useState<string | null>(null);
     const [selected, setSelected] = useState<SymptomType[]>([]);
+    const { guardian, ended, canWrite } = useGuardianView(pregnancyId);
+    // 종료된 임신은 최근 기록이 없으므로, 고르기 전에는 전체 기간을 보여 줍니다.
+    const period = pickedPeriod ?? (ended ? 'all' : DEFAULT_PERIOD_VALUE);
     const periodDays = PERIOD_OPTIONS.find((option) => option.value === period)?.days ?? null;
     const baseKey = ['symptom', pregnancyId] as const;
-    const { guardian, canWrite } = useGuardianView(pregnancyId);
 
     // 필터가 적용된 목록. "이전 기록 더보기"는 다음 페이지를 이어 붙입니다.
     const list = useInfiniteQuery({
@@ -51,9 +53,13 @@ export default function SymptomListScreen() {
             getSymptomListApi(pregnancyId, { periodDays: null, symptoms: [], offset: 0, limit: 1 }, signal),
         retry: shouldRetry,
     });
+    // 종료된 임신은 이번 달 기록이 없으므로, 마지막으로 기록한 달을 요약합니다.
+    const lastKey = ended ? any.data?.items[0]?.record_date : undefined;
+    const [lastYear, lastMonth] = lastKey?.split('-').map(Number) ?? [];
     const summary = useQuery({
-        queryKey: [...baseKey, 'summary'],
-        queryFn: ({ signal }) => getSymptomSummaryApi(pregnancyId, signal),
+        queryKey: [...baseKey, 'summary', ...(lastKey ? [lastYear, lastMonth] : [])],
+        queryFn: ({ signal }) =>
+            getSymptomSummaryApi(pregnancyId, signal, lastKey ? { year: lastYear, month: lastMonth } : undefined),
         retry: shouldRetry,
     });
 
@@ -80,11 +86,15 @@ export default function SymptomListScreen() {
                 <PeriodSelect value={period} onChange={setPeriod} />
             </View>
             <Text style={common.caption}>날짜별로 기록한 컨디션과 증상을 한눈에 확인해요</Text>
-            <SymptomMonthSummary
-                month={summary.data?.month ?? getCurrentMonth()}
-                summary={summary.data}
-                onRecord={record}
-            />
+            {/* 종료된 임신에 기록이 하나도 없으면 요약할 달이 없습니다. */}
+            {!ended || lastKey ? (
+                <SymptomMonthSummary
+                    month={lastKey ? lastMonth : (summary.data?.month ?? getCurrentMonth())}
+                    summary={summary.data}
+                    caption={lastKey ? `${lastYear}년 ${lastMonth}월, 마지막으로 기록한 달이에요` : undefined}
+                    onRecord={record}
+                />
+            ) : null}
             {errorMessage ? <Text accessibilityRole="alert" style={styles.error}>{errorMessage}</Text> : null}
 
             {!hasAny ? (
