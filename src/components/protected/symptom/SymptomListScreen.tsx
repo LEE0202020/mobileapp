@@ -76,27 +76,31 @@ export default function SymptomListScreen() {
         // 하단바는 (protected)/_layout.tsx 의 공통 MainTabBar 가 그립니다. 여기서 따로 그리지 않습니다.
         <SymptomScreenFrame>
             <View style={styles.titleRow}>
-                <Text accessibilityRole="header" style={styles.title}>{guardian ? '산모의 증상 기록' : '나의 증상 기록'}</Text>
+                <Text accessibilityRole="header" style={styles.title}>{guardian ? '산모의 증상 일지' : '나의 증상 일지'}</Text>
                 <PeriodSelect value={period} onChange={setPeriod} />
             </View>
             <Text style={common.caption}>날짜별로 기록한 컨디션과 증상을 한눈에 확인해요</Text>
-            <View style={common.chipWrap}>
-                {SYMPTOM_OPTIONS.map((option) => (
-                    <SymptomChip
-                        key={option.value}
-                        label={option.label}
-                        selected={selected.includes(option.value)}
-                        onPress={() => toggle(option.value)}
-                    />
-                ))}
-            </View>
-
+            <SymptomMonthSummary
+                month={summary.data?.month ?? getCurrentMonth()}
+                summary={summary.data}
+                onRecord={record}
+            />
             {errorMessage ? <Text accessibilityRole="alert" style={styles.error}>{errorMessage}</Text> : null}
 
             {!hasAny ? (
                 <SymptomEmptyState onRecord={record} />
             ) : (
                 <View style={[common.card, styles.list]}>
+                    <View style={common.chipWrap}>
+                        {SYMPTOM_OPTIONS.map((option) => (
+                            <SymptomChip
+                                key={option.value}
+                                label={option.label}
+                                selected={selected.includes(option.value)}
+                                onPress={() => toggle(option.value)}
+                            />
+                        ))}
+                    </View>
                     {list.isPending ? <ActivityIndicator color={palette.mint} /> : null}
                     {!list.isPending && !list.error && items.length === 0 ? (
                         <Text style={styles.noMatch}>선택한 조건에 맞는 증상 기록이 없어요.</Text>
@@ -124,12 +128,6 @@ export default function SymptomListScreen() {
                     ) : null}
                 </View>
             )}
-
-            <SymptomMonthSummary
-                month={summary.data?.month ?? getCurrentMonth()}
-                summary={summary.data}
-                onRecord={record}
-            />
             <HelpBanner />
         </SymptomScreenFrame>
     );
