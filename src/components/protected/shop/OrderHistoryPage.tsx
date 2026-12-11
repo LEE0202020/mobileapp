@@ -35,9 +35,9 @@ function OrderCard({ order, onReturn }: { order: OrderDTO; onReturn: () => void 
     const onDelivery = order.orderStatus === OrderStatusEnum.ONDELIVERY;
 
     return (
-        <View className="rounded-[28px] border border-outline bg-surface px-[24px] pb-[20px] pt-[16px]">
+        <View className="rounded-[14px] border border-outline bg-surface px-[16px] pb-[20px] pt-[16px]">
             <View className="flex-row items-center justify-between border-b border-line-strong pb-[12px]">
-                <Text className="text-[14px] font-pretendard-bold text-[#284C45]">{formatDate(order.createdAt)}</Text>
+                <Text className="text-[14px] font-pretendard-bold text-ink">{formatDate(order.createdAt)}</Text>
                 <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push(SHOP_ROUTE.orderDetail(order.id))}><Text className="font-pretendard text-[12px] text-muted">주문 상세</Text></Pressable>
             </View>
             <Text className="mt-[20px] text-[15px] font-pretendard-bold text-brand">{statusLabel(order)}</Text>
@@ -45,7 +45,7 @@ function OrderCard({ order, onReturn }: { order: OrderDTO; onReturn: () => void 
                 <View key={item.id} className="mt-[16px] flex-row items-center gap-[16px]">
                     <ProductImage uri={item.imageUrl} alt={item.name} className="h-[64px] w-[64px] rounded-[12px]" />
                     <View className="flex-1">
-                        <Text numberOfLines={1} className="text-[14px] font-pretendard-bold text-[#284C45]">{item.name}</Text>
+                        <Text numberOfLines={1} className="text-[14px] font-pretendard-bold text-ink">{item.name}</Text>
                         <Text className="font-pretendard mt-[6px] text-[11px] text-muted">{item.option ? `${item.option} · ` : ""}{item.quantity}개</Text>
                         <Text className="mt-[6px] text-[13px] font-pretendard-bold text-ink">{formatWon(item.price * item.quantity)}</Text>
                     </View>
@@ -61,7 +61,7 @@ function OrderCard({ order, onReturn }: { order: OrderDTO; onReturn: () => void 
             </View>
             <View className="mt-[20px] flex-row items-center justify-between">
                 <Text className="font-pretendard text-[12px] text-muted">총 결제 금액</Text>
-                <Text className="text-[18px] font-pretendard-bold text-[#284C45]">{formatWon(order.finalPrice)}</Text>
+                <Text className="text-[18px] font-pretendard-bold text-ink">{formatWon(order.finalPrice)}</Text>
             </View>
         </View>
     );
@@ -83,8 +83,8 @@ export default function OrderHistoryPage() {
     return (
         <ShopLayout>
             <ShopHeader title="주문내역" />
-            <ScrollView contentContainerClassName="px-[24px] pb-[48px] pt-[20px]">
-                <View className="rounded-[24px] border border-[#BFEBDD] px-[16px] py-[20px]">
+            <ScrollView contentContainerClassName="px-[16px] pb-[48px] pt-[20px]">
+                <View className="rounded-[14px] border border-[#BFEBDD] px-[16px] py-[20px]">
                     <View className="flex-row rounded-full bg-field p-[4px]">
                         {PERIODS.map((item) => (
                             <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: period === item }} onPress={() => setPeriod(item)} className={cn("h-[36px] flex-1 items-center justify-center rounded-full", period === item && "bg-brand")}>
@@ -104,7 +104,7 @@ export default function OrderHistoryPage() {
                 </View>
 
                 <View className="mb-[20px] mt-[40px] flex-row items-center justify-between">
-                    <Text accessibilityRole="header" className="text-[17px] font-pretendard-bold text-[#284C45]">전체 주문 <Text className="font-pretendard text-brand">{shown.length}</Text></Text>
+                    <Text accessibilityRole="header" className="text-[17px] font-pretendard-bold text-ink">전체 주문 <Text className="font-pretendard text-brand">{shown.length}</Text></Text>
                     <Text className="font-pretendard text-[12px] text-muted">최근 {ORDER_PERIOD_LABEL[applied]}</Text>
                 </View>
 
@@ -113,7 +113,7 @@ export default function OrderHistoryPage() {
                 {!isLoading && !isError && shown.length === 0 && (
                     <View className="items-center py-[56px]">
                         <Image source={EMPTY_IMAGE} className="h-[96px] w-[96px]" resizeMode="contain" />
-                        <Text className="mt-[24px] text-[16px] font-pretendard-bold text-[#284C45]">아직 주문한 상품이 없어요</Text>
+                        <Text className="mt-[24px] text-[16px] font-pretendard-bold text-ink">아직 주문한 상품이 없어요</Text>
                         <Text className="font-pretendard mt-[10px] text-center text-[12px] leading-[19px] text-muted">{"엄마와 아기를 위한 작은 준비,\n네스텝에서 차근차근 시작해 보세요."}</Text>
                         <Button size={ButtonSizeEnum.LARGE} onPress={() => router.push(SHOP_ROUTE.home)} className="mt-[28px]">베이비샵 둘러보기</Button>
                     </View>

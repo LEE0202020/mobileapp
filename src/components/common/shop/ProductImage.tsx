@@ -16,7 +16,7 @@ export default function ProductImage({ uri, alt, className, resizeMode = "cover"
     const source = toShopImageSource(uri);
 
     return (
-        <View className={cn("aspect-square overflow-hidden rounded-[22px] bg-[#F5F1EB]", className)}>
+        <View className={cn("aspect-square overflow-hidden rounded-[14px] bg-[#F5F1EB]", className)}>
             {source && <Image source={source} accessibilityLabel={alt} contentFit={resizeMode} style={{ width: "100%", height: "100%" }} />}
             {children}
         </View>

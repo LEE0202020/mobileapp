@@ -8,12 +8,12 @@ import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { ScrollView, TextInput, View, type ScrollViewInstance } from "react-native";
-import { BabyBestSection, EventBanners, HomeFooterBanner, HomeHero, PopularSection, WeekBanner } from "./HomeSections";
+import { BabyBestSection, EventBanners, HomeFooterBanner, HomeHero, PopularSection } from "./HomeSections";
 import HomeProductList from "./HomeProductList";
 
 const isCategory = (value?: string): value is CategoryEnum => Object.values(CategoryEnum).includes(value as CategoryEnum);
 
-// 베이비샵 홈: 소개 → 분류(고르면 상품 목록) → 인기 상품 → 이벤트
+// 베이비샵 홈: 소개 → 분류 → 검색(고르면 상품 목록) → 인기 상품 → 이벤트
 export default function ShopHomePage() {
     const params = useLocalSearchParams<{ category?: string; keyword?: string }>();
     const scrollRef = useRef<ScrollViewInstance>(null);
@@ -65,8 +65,12 @@ export default function ShopHomePage() {
         <ShopLayout>
             <ShopHeader showActions />
             <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled" contentContainerClassName="pb-[40px]">
+                <HomeHero />
+
+                <View className="mt-[32px] px-[16px]"><Category active={category ?? CategoryEnum.ALL} onSelect={pickCategory} /></View>
+
                 {/* 검색창 */}
-                <View className="mx-[24px] mb-[20px] mt-[20px] h-[46px] flex-row items-center rounded-full bg-[#F4F7F6] pl-[20px] pr-[16px]">
+                <View className="mx-[16px] mt-[28px] h-[46px] flex-row items-center rounded-full bg-[#F4F7F6] pl-[20px] pr-[16px]">
                     <TextInput
                         accessibilityLabel="상품 검색"
                         value={searchText}
@@ -77,12 +81,8 @@ export default function ShopHomePage() {
                         placeholderTextColor="#949698"
                         className="font-pretendard flex-1 text-[13px] text-ink"
                     />
-                    <Ionicons name="search" size={22} color="#284C45" onPress={submitSearch} accessibilityLabel="검색" />
+                    <Ionicons name="search" size={22} color="#292E31" onPress={submitSearch} accessibilityLabel="검색" />
                 </View>
-
-                <HomeHero onStart={() => pickCategory(CategoryEnum.ALL)} />
-
-                <View className="mt-[48px] px-[24px]"><Category active={category ?? CategoryEnum.ALL} onSelect={pickCategory} /></View>
 
                 {/* 이 위치로 "목록 보기" 이동이 끝납니다. */}
                 <View onLayout={(event) => { listY.current = event.nativeEvent.layout.y; }}>
@@ -92,8 +92,6 @@ export default function ShopHomePage() {
                         </View>
                     )}
                 </View>
-
-                <View className="mt-[48px]"><WeekBanner onPress={() => pickCategory(CategoryEnum.ALL)} /></View>
 
                 <View className="mt-[64px]"><PopularSection products={popular.data?.items ?? []} /></View>
 

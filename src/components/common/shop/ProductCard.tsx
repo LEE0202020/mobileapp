@@ -43,23 +43,23 @@ export default function ProductCard({
             {/* 카드 전체를 누르면 상세 화면으로 이동 */}
             <Link href={SHOP_ROUTE.product(id)} asChild>
                 <Pressable accessibilityRole="link" accessibilityLabel={name} className="flex-col">
-                    <ProductImage uri={imageUrl} alt={name} className={large ? "rounded-[28px]" : undefined}>
+                    <ProductImage uri={imageUrl} alt={name} className="rounded-[14px]">
                         {rankLabel && (
-                            <View className="absolute left-[12px] top-[12px]">
-                                <Badge tone={featured ? "mint" : "white"} className={cn("h-[28px] rounded-full px-[12px]", !featured && "rounded-[8px]")} textClassName={cn("text-[11px]", !featured && "text-brand")}>{rankLabel}</Badge>
+                            <View className={cn("absolute left-0 top-0 h-[28px] justify-center rounded-br-[14px] rounded-tl-[14px] px-[12px]", featured ? "bg-brand" : "bg-white")}>
+                                <Text className={cn("text-[11px] font-pretendard-bold", featured ? "text-white" : "text-brand")}>{rankLabel}</Text>
                             </View>
                         )}
                     </ProductImage>
 
                     {/* showLabel true면 판매처, false면 분류 이름 */}
                     <Text className={cn("mt-[16px] text-[11px] font-pretendard-semibold", showLabel ? "text-brand" : "text-muted")}>{showLabel ? seller : getCategoryLabel(category)}</Text>
-                    <Text numberOfLines={2} className={cn("mt-[6px] font-pretendard-bold text-[#284C45]", large ? "text-[20px]" : "text-[14px]")}>{name}</Text>
+                    <Text numberOfLines={2} className={cn("mt-[6px] font-pretendard-bold text-ink", large ? "text-[20px]" : "text-[14px]")}>{name}</Text>
                     {showDescription && !!description && <Text numberOfLines={1} className="font-pretendard mt-[6px] text-[12px] text-muted">{description}</Text>}
 
                     {/* 가격: 할인율, 판매가, (선택) 할인 전 가격 */}
                     <View className="mt-[10px] flex-row flex-wrap items-baseline gap-x-[6px]">
-                        {discountRate > 0 && <Text className={cn("font-pretendard-bold text-brand", large ? "text-[22px]" : "text-[14px]")}>{discountRate}%</Text>}
-                        <Text className={cn("font-pretendard-bold text-[#284C45]", large ? "text-[22px]" : "text-[14px]")}>{formatWon(price)}</Text>
+                        {discountRate > 0 && <Text className={cn("font-pretendard-bold text-brand", large ? "text-[20px]" : "text-[14px]")}>{discountRate}%</Text>}
+                        <Text className={cn("font-pretendard-bold text-ink", large ? "text-[20px]" : "text-[14px]")}>{formatWon(price)}</Text>
                         {showOriginal && originalPrice !== null && originalPrice > price && (
                             <Text className="font-pretendard text-[11px] text-muted line-through">{formatWon(originalPrice)}</Text>
                         )}

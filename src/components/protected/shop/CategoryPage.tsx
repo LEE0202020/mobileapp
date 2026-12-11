@@ -29,13 +29,13 @@ export default function CategoryPage() {
                     {QUICK_LINKS.map(({ label, image, href }) => (
                         <Pressable key={label} accessibilityRole="link" accessibilityLabel={label} onPress={() => router.push(href)} className="flex-1 items-center gap-[10px]">
                             <Image source={image} className="h-[56px] w-[56px]" resizeMode="contain" />
-                            <Text className="text-[12px] font-pretendard-semibold text-[#284C45]">{label}</Text>
+                            <Text className="text-[12px] font-pretendard-semibold text-ink">{label}</Text>
                         </Pressable>
                     ))}
                 </View>
 
-                <View className="px-[24px] pt-[36px]">
-                    <Text accessibilityRole="header" className="text-[20px] font-pretendard-bold text-[#284C45]">필요한 준비를 찾아보세요</Text>
+                <View className="px-[16px] pt-[36px]">
+                    <Text accessibilityRole="header" className="text-[20px] font-pretendard-bold text-ink">필요한 준비를 찾아보세요</Text>
                     <View className="mt-[24px] h-[48px] flex-row items-center rounded-[16px] bg-[#F4F7F6] px-[16px]">
                         <Ionicons name="search" size={20} color="#949698" />
                         <TextInput
@@ -51,7 +51,7 @@ export default function CategoryPage() {
                     </View>
                     <View className="mt-[40px]"><Category /></View>
 
-                    <Pressable accessibilityRole="link" onPress={() => router.push(SHOP_ROUTE.customer)} className="mt-[48px] flex-row items-center justify-between rounded-[24px] bg-[#E6F8F5] px-[24px] py-[24px] active:opacity-80">
+                    <Pressable accessibilityRole="link" onPress={() => router.push(SHOP_ROUTE.customer)} className="mt-[48px] flex-row items-center justify-between rounded-[14px] bg-[#E6F8F5] px-[16px] py-[24px] active:opacity-80">
                         <View>
                             <Text className="text-[15px] font-pretendard-bold text-brand-deep">찾는 상품이 없으신가요?</Text>
                             <Text className="mt-[6px] text-[12px] font-pretendard-semibold text-brand-deep">고객센터에 문의해 주세요.</Text>

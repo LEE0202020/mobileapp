@@ -19,10 +19,10 @@ export default function ProductInquiries({ productId }: { productId: number }) {
         <View>
             <View className="flex-row items-start justify-between">
                 <View className="flex-1 pr-[12px]">
-                    <Text accessibilityRole="header" className="text-[22px] font-pretendard-bold text-[#284C45]">상품 문의</Text>
+                    <Text accessibilityRole="header" className="text-[20px] font-pretendard-bold text-ink">상품 문의</Text>
                     <Text className="font-pretendard mt-[10px] text-[12px] text-muted">궁금한 점을 남겨주시면 안내해 드려요.</Text>
                 </View>
-                <Pressable accessibilityRole="button" onPress={() => Alert.alert("문의하기", "준비 중이에요. 고객센터를 이용해 주세요.")} className="h-[36px] items-center justify-center rounded-full border border-brand px-[24px]"><Text className="text-[12px] font-pretendard-bold text-brand-deep">문의하기</Text></Pressable>
+                <Pressable accessibilityRole="button" onPress={() => Alert.alert("문의하기", "준비 중이에요. 고객센터를 이용해 주세요.")} className="h-[36px] items-center justify-center rounded-full border border-brand px-[16px]"><Text className="text-[12px] font-pretendard-bold text-brand-deep">문의하기</Text></Pressable>
             </View>
 
             <View className="mt-[20px] border-t border-ink">
@@ -40,7 +40,7 @@ export default function ProductInquiries({ productId }: { productId: number }) {
                                     <Text className="font-pretendard text-[10px] text-muted">{item.author} · {formatDate(item.createdAt)}</Text>
                                 </View>
                                 <View className="mt-[16px] flex-row items-center justify-between">
-                                    <Text numberOfLines={open ? undefined : 1} className="font-pretendard flex-1 text-[13px] text-[#284C45]">{item.title || item.question}</Text>
+                                    <Text numberOfLines={open ? undefined : 1} className="font-pretendard flex-1 text-[13px] text-ink">{item.title || item.question}</Text>
                                     <Ionicons name={open ? "chevron-up" : "chevron-down"} size={14} color="#949BA1" />
                                 </View>
                             </Pressable>

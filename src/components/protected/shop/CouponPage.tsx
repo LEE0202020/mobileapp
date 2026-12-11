@@ -20,12 +20,12 @@ function CouponCard({ coupon }: { coupon: CouponDTO }) {
     const isFixed = coupon.type === CouponTypeEnum.FIXED;
 
     return (
-        <View className="rounded-[28px] border border-outline bg-surface px-[24px] pt-[24px]">
+        <View className="rounded-[14px] border border-outline bg-surface px-[16px] pt-[24px]">
             <View className={cn("h-[28px] self-start justify-center rounded-[8px] px-[12px]", coupon.used ? "bg-field" : "bg-mint")}>
                 <Text className={cn("text-[12px] font-pretendard-bold", coupon.used ? "text-muted" : "text-brand-deep")}>{isFixed ? "정액 할인" : "정률 할인"}</Text>
             </View>
             <Text className={cn("mt-[16px] text-[34px] font-pretendard-extrabold", coupon.used ? "text-faint" : "text-brand")}>{isFixed ? formatWon(coupon.value) : `${coupon.value}%`}</Text>
-            <Text className="mt-[16px] text-[16px] font-pretendard-bold text-[#284C45]">{coupon.name}</Text>
+            <Text className="mt-[16px] text-[16px] font-pretendard-bold text-ink">{coupon.name}</Text>
             <Text className="font-pretendard mt-[10px] text-[12px] text-muted">{coupon.minPrice > 0 ? `${formatWon(coupon.minPrice)} 이상 구매 시` : "최소 주문 금액 없음"}</Text>
             <View className="my-[20px] h-px border-t border-dashed border-outline" />
             <View className="mb-[20px] flex-row items-center justify-between">
@@ -50,25 +50,25 @@ export default function CouponPage() {
             <ShopHeader title="쿠폰" />
             <ScrollView contentContainerClassName="pb-[40px]">
                 {/* 탭 */}
-                <View accessibilityRole="tablist" className="mx-[24px] mt-[10px] flex-row border-b border-line-strong">
+                <View accessibilityRole="tablist" className="mx-[16px] mt-[10px] flex-row border-b border-line-strong">
                     {[CouponTabEnum.AVAILABLE, CouponTabEnum.MINE].map((item) => (
                         <Pressable key={item} accessibilityRole="tab" accessibilityState={{ selected: tab === item }} onPress={() => setTab(item)} className={cn("-mb-px flex-1 flex-row items-center justify-center gap-[16px] border-b-[3px] py-[20px]", tab === item ? "border-brand" : "border-transparent")}>
-                            <Text className={cn("font-pretendard text-[15px]", tab === item ? "font-pretendard-bold text-[#284C45]" : "text-muted")}>{COUPON_TAB_LABEL[item]}</Text>
+                            <Text className={cn("font-pretendard text-[15px]", tab === item ? "font-pretendard-bold text-ink" : "text-muted")}>{COUPON_TAB_LABEL[item]}</Text>
                             <Text className={cn("text-[15px] font-pretendard-bold", tab === item ? "text-brand" : "text-muted")}>{tabCount(item)}</Text>
                         </Pressable>
                     ))}
                 </View>
 
                 {/* 안내 */}
-                <View className="mx-[24px] mt-[24px] flex-row items-center gap-[16px] rounded-[24px] bg-[#F3F7F6] px-[24px] py-[24px]">
+                <View className="mx-[16px] mt-[24px] flex-row items-center gap-[16px] rounded-[14px] bg-[#F3F7F6] px-[16px] py-[24px]">
                     <View className="h-[44px] w-[44px] items-center justify-center rounded-[12px] bg-[#DCF1EB]"><Feather name="percent" size={20} color="#13CDA6" /></View>
                     <View className="flex-1">
-                        <Text className="text-[14px] font-pretendard-bold text-[#284C45]">받아두면 더 기분 좋은 준비</Text>
+                        <Text className="text-[14px] font-pretendard-bold text-ink">받아두면 더 기분 좋은 준비</Text>
                         <Text className="font-pretendard mt-[6px] text-[11px] text-muted">사용 가능한 혜택을 확인해 보세요.</Text>
                     </View>
                 </View>
 
-                <View className="mt-[24px] bg-[#F5F8F7] px-[24px] pb-[32px] pt-[20px]">
+                <View className="mt-[24px] bg-[#F5F8F7] px-[16px] pb-[32px] pt-[20px]">
                     {tab === CouponTabEnum.AVAILABLE && (
                         <Text className="font-pretendard py-[56px] text-center text-[13px] leading-[20px] text-muted">{"지금 받을 수 있는 쿠폰이 없어요.\n받은 쿠폰은 \"내 쿠폰\"에서 확인하세요."}</Text>
                     )}
@@ -84,7 +84,7 @@ export default function CouponPage() {
                             )}
                         </>
                     )}
-                    <Text className="mt-[40px] text-[14px] font-pretendard-bold text-[#284C45]">쿠폰 이용 안내</Text>
+                    <Text className="mt-[40px] text-[14px] font-pretendard-bold text-ink">쿠폰 이용 안내</Text>
                     <Text className="font-pretendard mt-[16px] text-[12px] leading-[22px] text-muted">{"쿠폰마다 사용 가능한 상품과 조건이 달라요.\n결제 화면에서 적용 가능한 쿠폰을 확인해 주세요.\n자세한 내용은 각 쿠폰의 안내를 확인해 주세요."}</Text>
                 </View>
             </ScrollView>

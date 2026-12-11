@@ -5,8 +5,8 @@ import { BennerToneEnum, ButtonSizeEnum, ButtonVariantEnum } from "@/enums/shop/
 import { ProductDTO } from "@/types/shop/product.type";
 import Button from "@/components/common/shop/Button";
 import { Feather } from "@expo/vector-icons";
-import { useState } from "react";
-import { Image, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Animated, Easing, Image, Text, View } from "react-native";
 
 const HERO_IMAGE = require("../../../../assets/images/shop/hero.png");
 
@@ -15,27 +15,42 @@ export function ProductGrid({ children }: { children: React.ReactNode }) {
     return <View className="flex-row flex-wrap justify-between gap-y-[40px]">{children}</View>;
 }
 
-// 첫 화면 노란 소개 영역
-export function HomeHero({ onStart }: { onStart: () => void }) {
-    return (
-        <View className="bg-[#FFE743] px-[22px] pb-[24px] pt-[36px]">
-            <View className="h-[32px] self-start justify-center rounded-full bg-white px-[16px]">
-                <Text className="text-[11px] font-pretendard-bold text-brand-deep">FOR MOM &amp; LITTLE ONE</Text>
-            </View>
-            <Text className="mt-[24px] text-[30px] font-pretendard-extrabold leading-[40px] text-[#284C45]">{"엄마의 오늘과\n아기의 첫날을 위해"}</Text>
-            <Text className="font-pretendard mt-[20px] text-[14px] leading-[22px] text-[#5B6560]">{"설레는 첫 만남, 작은 준비부터 함께해요.\n매일에 꼭 필요한 아이템을 한곳에 모았어요."}</Text>
-            <Button size={ButtonSizeEnum.LARGE} onPress={onStart} className="mt-[28px] self-start">우리 아기 준비하러 가기</Button>
-            <Image source={HERO_IMAGE} accessibilityLabel="아기 용품 바구니와 임산부 일러스트" className="mt-[28px] h-[230px] w-full" resizeMode="contain" />
-        </View>
-    );
-}
+// 배너에 둥둥 떠 있는 아기용품: [그림, 위치]
+const HERO_ITEMS = [
+    ["🍼", "right-[6px] top-[8px]"],
+    ["👕", "left-[6px] top-[16px]"],
+    ["🧦", "left-[10px] bottom-[10px]"],
+    ["💛", "right-[10px] bottom-[18px]"],
+] as const;
 
-// 초록색 안내 배너
-export function WeekBanner({ onPress }: { onPress: () => void }) {
+// 첫 화면 노란 소개 영역: 그림 뒤가 가장 밝고 바깥으로 갈수록 노랑이 진해집니다.
+export function HomeHero() {
+    const [float] = useState(() => new Animated.Value(0));
+
+    useEffect(() => {
+        const loop = Animated.loop(Animated.sequence([
+            Animated.timing(float, { toValue: -8, duration: 2600, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+            Animated.timing(float, { toValue: 0, duration: 2600, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+        ]));
+        loop.start();
+        return () => loop.stop();
+    }, [float]);
+
     return (
-        <View className="mx-[24px] rounded-[28px] bg-brand px-[24px] py-[28px]">
-            <Text className="text-[18px] font-pretendard-bold leading-[28px] text-white">{"우리 아기를 만날 날을 생각하며,\n필요한 준비물을 하나씩 살펴보세요."}</Text>
-            <Button variant={ButtonVariantEnum.WHITE} size={ButtonSizeEnum.LARGE} fullWidth onPress={onPress} className="mt-[24px]">나의 준비 목록 보기</Button>
+        <View
+            className="px-[16px] pb-[20px] pt-[32px]"
+            style={{ backgroundColor: "#FFEC6B", backgroundImage: "radial-gradient(circle at 50% 72%, #FFFDF4 0%, #FFF8D6 28%, #FFF2A6 62%, #FFEC6B 100%)" }}
+        >
+            <Text className="font-nanum-round-extrabold text-[28px] leading-[38px] text-ink">{"엄마의 오늘과\n아기의 첫날을 위해"}</Text>
+            <Text className="font-pretendard mt-[14px] text-[14px] leading-[22px] text-body">{"설레는 첫 만남, 작은 준비부터 함께해요.\n매일에 꼭 필요한 아이템을 한곳에 모았어요."}</Text>
+            <View className="mt-[16px] items-center">
+                <Image source={HERO_IMAGE} accessibilityLabel="아기 용품 바구니와 임산부 일러스트" className="h-[200px] w-[74%]" resizeMode="contain" />
+                {HERO_ITEMS.map(([icon, position]) => (
+                    <Animated.View key={icon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className={`absolute ${position}`} style={{ transform: [{ translateY: float }] }}>
+                        <Text className="text-[20px]">{icon}</Text>
+                    </Animated.View>
+                ))}
+            </View>
         </View>
     );
 }
@@ -46,7 +61,7 @@ export function PopularSection({ products }: { products: ProductDTO[] }) {
     const [expanded, setExpanded] = useState(false);
 
     return (
-        <View className="px-[24px]">
+        <View className="px-[16px]">
             <View className="h-[32px] self-start justify-center rounded-full bg-mint px-[16px]">
                 <Text className="text-[11px] font-pretendard-bold text-brand-deep">MOM&apos;S FAVORITES</Text>
             </View>
@@ -59,7 +74,7 @@ export function PopularSection({ products }: { products: ProductDTO[] }) {
             </View>
             {rest.length > 0 && (
                 <>
-                    <Text accessibilityRole="header" className="mb-[20px] mt-[48px] text-[17px] font-pretendard-bold text-[#284C45]">함께 살펴볼 추천 아이템</Text>
+                    <Text accessibilityRole="header" className="mb-[20px] mt-[48px] text-[17px] font-pretendard-bold text-ink">함께 살펴볼 추천 아이템</Text>
                     <ProductGrid>
                         {rest.slice(0, expanded ? rest.length : 4).map((product, index) => (
                             <ProductCard key={product.id} product={product} rankLabel={String(index + 4).padStart(2, "0")} showLabel={false} className="w-[48%]" />
@@ -77,7 +92,7 @@ export function PopularSection({ products }: { products: ProductDTO[] }) {
 // 처음 만나는, 우리 아기 베스트 (연한 민트 배경)
 export function BabyBestSection({ products, hasMore, loading, onMore }: { products: ProductDTO[]; hasMore: boolean; loading: boolean; onMore: () => void }) {
     return (
-        <View className="bg-[#E3F8F4] px-[24px] py-[36px]">
+        <View className="bg-[#E3F8F4] px-[16px] py-[36px]">
             <SectionTitle title="처음 만나는, 우리 아기 베스트" description="작은 일상에 포근함을 더하는 인기 아이템" />
             <View className="mt-[28px]">
                 <ProductGrid>
@@ -94,7 +109,7 @@ export function BabyBestSection({ products, hasMore, loading, onMore }: { produc
 // 노란·보라 이벤트 배너 두 개 (사진은 해당 분류의 인기 상품)
 export function EventBanners({ babyImage, giftImage, onBaby, onGift }: { babyImage?: string | null; giftImage?: string | null; onBaby: () => void; onGift: () => void }) {
     return (
-        <View className="gap-[14px] px-[24px]">
+        <View className="gap-[14px] px-[16px]">
             <Banner tone={BennerToneEnum.YELLOW} eyebrow="HELLO, LITTLE ONE" title={"후회 없이 고른\n출산 준비 필수템"} action="차근차근 준비하기" imageUri={babyImage ?? "/assets/images/shop/products/11/hd/1-thumb.jpg"} onPress={onBaby} />
             <Banner tone={BennerToneEnum.PURPLE} eyebrow="A GIFT FULL OF LOVE" title={"작은 마음을 담은\n첫 번째 선물"} action="선물 아이템 만나기" imageUri={giftImage ?? "/assets/images/shop/products/14/hd/1-thumb.jpg"} onPress={onGift} />
         </View>
@@ -110,7 +125,7 @@ export function HomeFooterBanner() {
     ];
 
     return (
-        <View className="mx-[24px] gap-[24px] rounded-[28px] bg-brand px-[24px] py-[28px]">
+        <View className="mx-[16px] gap-[24px] rounded-[14px] bg-brand px-[16px] py-[28px]">
             {rows.map(({ icon, title, sub }) => (
                 <View key={title} className="flex-row items-center gap-[16px]">
                     <Feather name={icon} size={26} color="#FFFFFF" />

@@ -30,6 +30,7 @@ export default function Button({
                 BUTTON_STYLES.base,
                 BUTTON_STYLES.variant[variant],
                 BUTTON_STYLES.size[size],
+                "rounded-[12px]", // 앱의 다른 화면 버튼과 같은 모서리
                 fullWidth && "w-full",
                 disabled && BUTTON_STYLES.disabled,
                 className,

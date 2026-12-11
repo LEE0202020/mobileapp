@@ -36,7 +36,7 @@ export default function HomeProductList({ category, keyword, onClearKeyword }: H
     const total = query.data?.pages[0]?.total_count ?? 0;
 
     return (
-        <View className="px-[24px]">
+        <View className="px-[16px]">
             {/* 개수와 정렬 */}
             <View className="flex-row items-center justify-between">
                 <Text accessibilityRole="header" className="font-pretendard flex-1 text-[13px] text-muted" numberOfLines={1}>
@@ -44,14 +44,14 @@ export default function HomeProductList({ category, keyword, onClearKeyword }: H
                 </Text>
                 {!!keyword && <Pressable accessibilityRole="button" hitSlop={8} onPress={onClearKeyword} className="mr-[12px]"><Text className="text-[12px] font-pretendard-bold text-brand-deep">검색 지우기</Text></Pressable>}
                 <Pressable accessibilityRole="button" accessibilityLabel="정렬 바꾸기" accessibilityState={{ expanded: sortOpen }} hitSlop={8} onPress={() => setSortOpen(!sortOpen)} className="flex-row items-center gap-[4px]">
-                    <Text className="text-[13px] font-pretendard-semibold text-[#284C45]">{SORT_LABEL[sort]}</Text>
+                    <Text className="text-[13px] font-pretendard-semibold text-ink">{SORT_LABEL[sort]}</Text>
                     <Ionicons name={sortOpen ? "chevron-up" : "chevron-down"} size={14} color="#6C7479" />
                 </Pressable>
             </View>
             {sortOpen && (
                 <View className="mt-[10px] self-end rounded-[16px] border border-outline bg-surface py-[4px]">
                     {Object.values(ProductSortEnum).map((item) => (
-                        <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: item === sort }} onPress={() => { setSort(item); setSortOpen(false); }} className="px-[24px] py-[10px]">
+                        <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: item === sort }} onPress={() => { setSort(item); setSortOpen(false); }} className="px-[16px] py-[10px]">
                             <Text className={cn("font-pretendard text-[13px]", item === sort ? "font-pretendard-bold text-brand-deep" : "text-ink")}>{SORT_LABEL[item]}</Text>
                         </Pressable>
                     ))}

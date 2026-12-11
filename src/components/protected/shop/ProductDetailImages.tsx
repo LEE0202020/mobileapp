@@ -23,7 +23,7 @@ function ProductDetailImages({ images }: { images: string[] }) {
     };
 
     return (
-        <View className="mt-[48px] px-[24px]">
+        <View className="mt-[48px] px-[16px]">
             {/* 설명 이미지는 간격 없이 이어 붙여 한 장처럼 보여 줍니다. */}
             {images.slice(0, open ? images.length : collapsedCount).map((uri) => <DetailImage key={uri} uri={uri} playing={playing === uri} onPlay={setPlaying} />)}
             {images.length > collapsedCount && (

@@ -12,7 +12,7 @@ export default function SectionTitle({ title, description, actionLabel, onAction
     return (
         <View className="flex-row items-end justify-between">
             <View className="flex-1">
-                <Text accessibilityRole="header" className="text-[22px] font-pretendard-bold leading-[30px] text-[#284C45]">{title}</Text>
+                <Text accessibilityRole="header" className="text-[20px] font-pretendard-bold leading-[30px] text-ink">{title}</Text>
                 {!!description && <Text className="font-pretendard mt-[6px] text-[12px] text-muted">{description}</Text>}
             </View>
             {!!actionLabel && (

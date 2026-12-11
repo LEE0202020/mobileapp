@@ -47,11 +47,11 @@ export default function CustomerPage() {
     return (
         <ShopLayout>
             <ShopHeader title="고객센터" />
-            <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="px-[24px] pb-[40px] pt-[24px]">
+            <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="px-[16px] pb-[40px] pt-[24px]">
                 {/* 검색 */}
-                <View className="rounded-[28px] bg-[#FFE743] px-[24px] pb-[20px] pt-[20px]">
+                <View className="rounded-[14px] bg-[#FFEC6B] px-[16px] pb-[20px] pt-[20px]">
                     <Text className="text-[11px] font-pretendard-bold text-brand-deep">NESTEP HELP</Text>
-                    <Text accessibilityRole="header" className="mt-[10px] text-[22px] font-pretendard-extrabold text-[#284C45]">무엇을 도와드릴까요?</Text>
+                    <Text accessibilityRole="header" className="mt-[10px] text-[20px] font-pretendard-extrabold text-ink">무엇을 도와드릴까요?</Text>
                     <Text className="font-pretendard mt-[10px] text-[12px] text-[#6B6538]">작은 궁금함도 편하게 물어보세요.</Text>
                     <View className="mt-[20px] h-[44px] flex-row items-center rounded-[12px] bg-white px-[16px]">
                         <TextInput accessibilityLabel="자주 찾는 질문 검색" value={search} onChangeText={setSearch} placeholder="궁금한 내용을 검색해 보세요" placeholderTextColor="#949698" className="font-pretendard flex-1 text-[12px] text-ink" />
@@ -59,44 +59,44 @@ export default function CustomerPage() {
                     </View>
                 </View>
 
-                <Text accessibilityRole="header" className="mb-[20px] mt-[48px] text-[17px] font-pretendard-bold text-[#284C45]">어떤 도움이 필요하신가요?</Text>
+                <Text accessibilityRole="header" className="mb-[20px] mt-[48px] text-[17px] font-pretendard-bold text-ink">어떤 도움이 필요하신가요?</Text>
                 <View className="flex-row gap-[10px]">
                     {HELP_MENUS.map(({ title, sub, image }) => (
                         <Pressable key={title} accessibilityRole="button" onPress={() => comingSoon(title)} className="flex-1 items-center rounded-[20px] bg-[#E6F8F5] px-[8px] py-[24px] active:opacity-80">
                             <Image source={image} className="h-[44px] w-[44px]" resizeMode="contain" />
-                            <Text className="mt-[16px] text-[14px] font-pretendard-bold text-[#284C45]">{title}</Text>
+                            <Text className="mt-[16px] text-[14px] font-pretendard-bold text-ink">{title}</Text>
                             <Text className="font-pretendard mt-[6px] text-[10px] text-muted">{sub}</Text>
                         </Pressable>
                     ))}
                 </View>
 
-                <Text accessibilityRole="header" className="mb-[20px] mt-[48px] text-[17px] font-pretendard-bold text-[#284C45]">쇼핑 이용 안내</Text>
+                <Text accessibilityRole="header" className="mb-[20px] mt-[48px] text-[17px] font-pretendard-bold text-ink">쇼핑 이용 안내</Text>
                 <View className="flex-row flex-wrap justify-between gap-y-[10px]">
                     {GUIDES.map((guide) => (
                         <Pressable key={guide.label} accessibilityRole="button" onPress={() => (guide.href ? router.push(guide.href) : (setOpenIndex(guide.faq ?? null), setShowAll(true)))} className="h-[56px] w-[48.5%] flex-row items-center gap-[16px] rounded-[16px] border border-outline bg-surface px-[16px] active:opacity-80">
                             <Ionicons name={guide.icon} size={20} color="#13CDA6" />
-                            <Text className="text-[13px] font-pretendard-bold text-[#284C45]">{guide.label}</Text>
+                            <Text className="text-[13px] font-pretendard-bold text-ink">{guide.label}</Text>
                         </Pressable>
                     ))}
                 </View>
 
                 <View className="mb-[4px] mt-[48px] flex-row items-center justify-between">
-                    <Text accessibilityRole="header" className="text-[17px] font-pretendard-bold text-[#284C45]">자주 찾는 질문</Text>
+                    <Text accessibilityRole="header" className="text-[17px] font-pretendard-bold text-ink">자주 찾는 질문</Text>
                     {!keyword && <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setShowAll(!showAll)}><Text className="text-[12px] font-pretendard-bold text-brand-deep">{showAll ? "접기" : "전체보기"}</Text></Pressable>}
                 </View>
                 {shownFaqs.length === 0 && <Text className="font-pretendard py-[32px] text-center text-[13px] text-muted">검색 결과가 없어요.</Text>}
                 {shownFaqs.map(({ q, a, index }) => (
                     <View key={q} className="border-b border-line-strong">
                         <Pressable accessibilityRole="button" accessibilityState={{ expanded: openIndex === index }} onPress={() => setOpenIndex(openIndex === index ? null : index)} className="flex-row items-center justify-between py-[24px]">
-                            <Text className="font-pretendard flex-1 text-[13px] text-[#284C45]">{q}</Text>
+                            <Text className="font-pretendard flex-1 text-[13px] text-ink">{q}</Text>
                             <Ionicons name={openIndex === index ? "chevron-up" : "chevron-forward"} size={14} color="#949BA1" />
                         </Pressable>
                         {openIndex === index && <Text className={cn("font-pretendard pb-[20px] text-[12px] leading-[20px] text-muted")}>{a}</Text>}
                     </View>
                 ))}
 
-                <View className="mt-[40px] rounded-[24px] bg-[#F3F7F6] px-[24px] py-[24px]">
-                    <Text className="text-[14px] font-pretendard-bold text-[#284C45]">상담 운영 안내</Text>
+                <View className="mt-[40px] rounded-[14px] bg-[#F3F7F6] px-[16px] py-[24px]">
+                    <Text className="text-[14px] font-pretendard-bold text-ink">상담 운영 안내</Text>
                     <Text className="font-pretendard mt-[16px] text-[12px] leading-[22px] text-muted">{"평일 09:00–18:00 · 점심 12:00–13:00\n주말 및 공휴일 휴무"}</Text>
                 </View>
             </ScrollView>

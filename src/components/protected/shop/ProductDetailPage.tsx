@@ -32,7 +32,7 @@ function Heading({ eyebrow, title }: { eyebrow?: string; title: string }) {
     return (
         <View>
             {!!eyebrow && <Text className="mb-[10px] text-[10px] font-pretendard-bold tracking-wide text-brand">{eyebrow}</Text>}
-            <Text accessibilityRole="header" className="text-[22px] font-pretendard-bold leading-[31px] text-[#284C45]">{title}</Text>
+            <Text accessibilityRole="header" className="text-[20px] font-pretendard-bold leading-[31px] text-ink">{title}</Text>
         </View>
     );
 }
@@ -62,28 +62,28 @@ function ProductDetailBody({ product }: { product: ProductDetailDTO }) {
         <>
             <ScrollView contentContainerClassName="pb-[112px]">
                 {/* 사진: 큰 사진 + 작은 사진 */}
-                <View className="px-[24px] pt-[20px]">
-                    <ProductImage uri={gallery[imageIndex]} alt={product.name} className="rounded-[28px]">
+                <View className="px-[16px] pt-[20px]">
+                    <ProductImage uri={gallery[imageIndex]} alt={product.name} className="rounded-[14px]">
                         <View className="absolute left-[16px] top-[16px] h-[28px] justify-center rounded-full bg-brand px-[14px]"><Text className="text-[11px] font-pretendard-bold text-white">NESTEP PICK</Text></View>
                     </ProductImage>
                     {gallery.length > 1 && (
-                        <View className="mt-[10px] flex-row gap-[10px]">
-                            {gallery.slice(0, 5).map((uri, index) => (
-                                <Pressable key={uri} accessibilityRole="button" accessibilityLabel={`사진 ${index + 1}`} accessibilityState={{ selected: index === imageIndex }} onPress={() => setImageIndex(index)} className={cn("flex-1 rounded-[16px] border-2", index === imageIndex ? "border-brand" : "border-transparent")}>
+                        <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mt-[10px]" contentContainerClassName="gap-[10px]">
+                            {gallery.map((uri, index) => (
+                                <Pressable key={uri} accessibilityRole="button" accessibilityLabel={`사진 ${index + 1}`} accessibilityState={{ selected: index === imageIndex }} onPress={() => setImageIndex(index)} className={cn("w-[64px] rounded-[16px] border-2", index === imageIndex ? "border-brand" : "border-transparent")}>
                                     <ProductImage uri={uri} className="rounded-[12px]" />
                                 </Pressable>
                             ))}
-                        </View>
+                        </ScrollView>
                     )}
                 </View>
 
                 {/* 이름·가격 */}
-                <View className="px-[24px] pt-[24px]">
+                <View className="px-[16px] pt-[24px]">
                     <View className="flex-row items-center justify-between">
                         <Text className="text-[11px] font-pretendard-bold text-brand">{product.seller} / {getCategoryLabel(product.category)}</Text>
                         <Pressable accessibilityRole="button" accessibilityLabel="공유하기" hitSlop={8} onPress={shareProduct}><Ionicons name="share-outline" size={20} color="#13CDA6" /></Pressable>
                     </View>
-                    <Text accessibilityRole="header" className="mt-[16px] text-[26px] font-pretendard-bold leading-[34px] text-[#284C45]">{product.name}</Text>
+                    <Text accessibilityRole="header" className="mt-[16px] text-[20px] font-pretendard-bold leading-[34px] text-ink">{product.name}</Text>
                     {!!product.description && <Text className="font-pretendard mt-[10px] text-[13px] text-muted">{product.description}</Text>}
                     <View className="mt-[20px] flex-row items-center gap-[10px]">
                         <StarRating rating={product.rating} size={15} />
@@ -92,8 +92,8 @@ function ProductDetailBody({ product }: { product: ProductDetailDTO }) {
                     </View>
                     {product.originalPrice !== null && product.originalPrice > product.price && <Text className="font-pretendard mt-[24px] text-[13px] text-muted line-through">{formatWon(product.originalPrice)}</Text>}
                     <View className="flex-row items-baseline gap-[10px]">
-                        {product.discountRate > 0 && <Text className="text-[28px] font-pretendard-extrabold text-brand">{product.discountRate}%</Text>}
-                        <Text className="text-[30px] font-pretendard-extrabold text-[#284C45]">{formatWon(product.price)}</Text>
+                        {product.discountRate > 0 && <Text className="text-[20px] font-pretendard-extrabold text-brand">{product.discountRate}%</Text>}
+                        <Text className="text-[20px] font-pretendard-extrabold text-ink">{formatWon(product.price)}</Text>
                     </View>
 
                     <View className="mt-[28px] gap-[14px]">
@@ -103,8 +103,8 @@ function ProductDetailBody({ product }: { product: ProductDetailDTO }) {
                 </View>
 
                 {/* 옵션·수량 */}
-                <View className="mx-[24px] mt-[28px] border-t border-line-strong pt-[24px]">
-                    <Text className="text-[15px] font-pretendard-bold text-[#284C45]">{product.options.length > 0 ? "색상 선택" : "수량 선택"}</Text>
+                <View className="mx-[16px] mt-[28px] border-t border-line-strong pt-[24px]">
+                    <Text className="text-[15px] font-pretendard-bold text-ink">{product.options.length > 0 ? "색상 선택" : "수량 선택"}</Text>
                     {product.options.length > 0 && (
                         <View className="mt-[20px] flex-row flex-wrap gap-[10px]">
                             {product.options.map((option) => (
@@ -117,12 +117,12 @@ function ProductDetailBody({ product }: { product: ProductDetailDTO }) {
                         </View>
                     )}
                     <View className="mt-[20px] flex-row items-center justify-between rounded-[16px] bg-[#F5F4EF] px-[16px] py-[20px]">
-                        <View><Text className="text-[13px] font-pretendard-bold text-[#284C45]">{optionName}</Text><Text className="font-pretendard mt-[6px] text-[11px] text-muted">수량</Text></View>
+                        <View><Text className="text-[13px] font-pretendard-bold text-ink">{optionName}</Text><Text className="font-pretendard mt-[6px] text-[11px] text-muted">수량</Text></View>
                         <QuantityStepper value={quantity} onChange={setQuantity} />
                     </View>
                     <View className="mt-[24px] flex-row items-center justify-between">
                         <Text className="font-pretendard text-[13px] text-muted">총 상품 금액</Text>
-                        <Text className="text-[24px] font-pretendard-extrabold text-[#284C45]">{formatWon(total)}</Text>
+                        <Text className="text-[20px] font-pretendard-extrabold text-ink">{formatWon(total)}</Text>
                     </View>
                     <View className="mt-[24px] flex-row items-center gap-[16px]">
                         <LikeButton productId={product.id} isLiked={product.isLiked} size={22} className="h-[48px] w-[32px]" />
@@ -131,7 +131,7 @@ function ProductDetailBody({ product }: { product: ProductDetailDTO }) {
                     </View>
                 </View>
 
-                <View className="mx-[24px] mt-[24px] flex-row items-center gap-[16px] rounded-[20px] bg-brand px-[24px] py-[24px]">
+                <View className="mx-[16px] mt-[24px] flex-row items-center gap-[16px] rounded-[20px] bg-brand px-[16px] py-[24px]">
                     <Ionicons name="heart-outline" size={26} color="#FFFFFF" />
                     <View className="flex-1">
                         <Text className="text-[14px] font-pretendard-bold text-white">엄마의 쉼도, 소중한 준비니까.</Text>
@@ -145,13 +145,13 @@ function ProductDetailBody({ product }: { product: ProductDetailDTO }) {
 
                 {/* 상품 정보 표 */}
                 {product.info.length > 0 && (
-                    <View className="mt-[64px] px-[24px]">
+                    <View className="mt-[64px] px-[16px]">
                         <Heading title="상품 정보" />
                         <Text className="font-pretendard mt-[10px] text-[12px] text-muted">주문 전 구성과 관리 방법을 확인해 주세요.</Text>
-                        <View className="mt-[24px] border-t-2 border-[#284C45]">
+                        <View className="mt-[24px] border-t-2 border-[#292E31]">
                             {product.info.map(({ label, value }) => (
                                 <View key={label} className="flex-row border-b border-line-strong">
-                                    <Text className="w-[92px] bg-[#F5F4EF] px-[16px] py-[20px] text-[12px] font-pretendard-bold text-[#284C45]">{label}</Text>
+                                    <Text className="w-[92px] bg-[#F5F4EF] px-[16px] py-[20px] text-[12px] font-pretendard-bold text-ink">{label}</Text>
                                     <Text className="font-pretendard flex-1 px-[16px] py-[20px] text-[12px] leading-[19px] text-muted">{value}</Text>
                                 </View>
                             ))}
@@ -159,18 +159,18 @@ function ProductDetailBody({ product }: { product: ProductDetailDTO }) {
                     </View>
                 )}
 
-                <View className="mt-[64px] px-[24px]"><ProductReviews productId={product.id} /></View>
-                <View className="mt-[64px] px-[24px]"><ProductInquiries productId={product.id} /></View>
+                <View className="mt-[64px] px-[16px]"><ProductReviews productId={product.id} /></View>
+                <View className="mt-[64px] px-[16px]"><ProductInquiries productId={product.id} /></View>
 
                 {/* 배송·교환 안내 (정해진 안내 문구) */}
-                <View className="mt-[64px] px-[24px]">
+                <View className="mt-[64px] px-[16px]">
                     <Heading title="배송·교환 안내" />
                     <View className="mt-[24px] gap-[16px]">
-                        <View className="rounded-[24px] bg-[#F5F4EF] px-[24px] py-[24px]">
+                        <View className="rounded-[14px] bg-[#F5F4EF] px-[16px] py-[24px]">
                             <Text className="text-[14px] font-pretendard-bold text-brand-deep">배송 안내</Text>
                             <Text className="font-pretendard mt-[16px] text-[12px] leading-[21px] text-muted">{`${formatWon(FREE_SHIPPING_PRICE)} 이상 구매 시 무료배송\n주문 확인 후 영업일 기준 1~2일 출고\n제주·도서산간 지역은 추가 비용이 발생할 수 있어요.`}</Text>
                         </View>
-                        <View className="rounded-[24px] bg-[#F5F4EF] px-[24px] py-[24px]">
+                        <View className="rounded-[14px] bg-[#F5F4EF] px-[16px] py-[24px]">
                             <Text className="text-[14px] font-pretendard-bold text-brand-deep">교환·반품 안내</Text>
                             <Text className="font-pretendard mt-[16px] text-[12px] leading-[21px] text-muted">{"상품 수령 후 7일 이내 문의해 주세요.\n사용·세탁 전 상품 상태와 구성을 확인해 주세요.\n자세한 절차는 고객센터를 이용해 주세요."}</Text>
                         </View>
@@ -179,7 +179,7 @@ function ProductDetailBody({ product }: { product: ProductDetailDTO }) {
             </ScrollView>
 
             {/* 아래에 고정된 구매 바 */}
-            <View className="absolute inset-x-0 bottom-0 flex-row items-center gap-[16px] border-t border-line-strong bg-surface px-[24px] py-[12px]">
+            <View className="absolute inset-x-0 bottom-0 flex-row items-center gap-[16px] border-t border-line-strong bg-surface px-[16px] py-[12px]">
                 <LikeButton productId={product.id} isLiked={product.isLiked} size={22} className="h-[48px] w-[48px] rounded-full border border-outline" />
                 <Button size={ButtonSizeEnum.LARGE} disabled={addCart.isPending} onPress={() => addToCart(true)} className="flex-1">{`${formatWon(total)} · 구매하기`}</Button>
             </View>

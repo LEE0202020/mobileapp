@@ -22,17 +22,17 @@ export default function ProductReviews({ productId }: { productId: number }) {
 
     return (
         <View>
-            <Text accessibilityRole="header" className="text-[22px] font-pretendard-bold text-[#284C45]">함께 써본 엄마들의 이야기</Text>
+            <Text accessibilityRole="header" className="text-[20px] font-pretendard-bold text-ink">함께 써본 엄마들의 이야기</Text>
             <View className="mt-[16px] flex-row items-center justify-between">
                 <Text className="font-pretendard text-[12px] text-muted">리뷰 {summary?.totalCount ?? 0}</Text>
-                <Pressable accessibilityRole="button" onPress={write} className="h-[36px] items-center justify-center rounded-full border border-brand px-[24px]"><Text className="text-[12px] font-pretendard-bold text-brand-deep">리뷰 작성</Text></Pressable>
+                <Pressable accessibilityRole="button" onPress={write} className="h-[36px] items-center justify-center rounded-full border border-brand px-[16px]"><Text className="text-[12px] font-pretendard-bold text-brand-deep">리뷰 작성</Text></Pressable>
             </View>
 
             {summary && (
-                <View className="mt-[20px] flex-row items-center gap-[20px] rounded-[26px] bg-[#6D4FD9] px-[24px] py-[24px]">
+                <View className="mt-[20px] flex-row items-center gap-[20px] rounded-[26px] bg-[#6D4FD9] px-[16px] py-[24px]">
                     <View className="items-center">
                         <Text className="text-[34px] font-pretendard-extrabold text-white">{summary.average.toFixed(1)}</Text>
-                        <StarRating rating={summary.average} size={12} color="#FFE743" />
+                        <StarRating rating={summary.average} size={12} color="#FFEC6B" />
                         <Text className="font-pretendard mt-[10px] text-[10px] text-white/80">{summary.totalCount}개의 소중한 리뷰</Text>
                     </View>
                     <View className="flex-1 gap-[6px]">
@@ -60,7 +60,7 @@ export default function ProductReviews({ productId }: { productId: number }) {
                         <Text className="font-pretendard text-[10px] text-muted">{formatDate(review.createdAt)}</Text>
                     </View>
                     <Text className="font-pretendard mt-[6px] text-[10px] text-muted">{review.author}{review.isMine ? " · 내 리뷰" : ""}</Text>
-                    <Text className="mt-[16px] text-[14px] font-pretendard-bold text-[#284C45]">{review.title}</Text>
+                    <Text className="mt-[16px] text-[14px] font-pretendard-bold text-ink">{review.title}</Text>
                     <Text className="font-pretendard mt-[10px] text-[12px] leading-[19px] text-muted">{review.content}</Text>
                     {review.photos.length > 0 && (
                         <View className="mt-[16px] flex-row gap-[10px]">

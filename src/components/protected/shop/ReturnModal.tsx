@@ -28,8 +28,8 @@ export default function ReturnModal({ orderId, onClose }: ReturnModalProps) {
     return (
         <Modal visible={orderId !== null} transparent animationType="slide" onRequestClose={close}>
             <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1 justify-end bg-scrim">
-                <View className="rounded-t-[28px] bg-surface px-[24px] pb-[32px] pt-[24px]">
-                    <Text accessibilityRole="header" className="text-[18px] font-pretendard-bold text-[#284C45]">교환·반품 신청</Text>
+                <View className="rounded-t-[20px] bg-surface px-[16px] pb-[32px] pt-[24px]">
+                    <Text accessibilityRole="header" className="text-[18px] font-pretendard-bold text-ink">교환·반품 신청</Text>
                     <View className="mt-[20px] flex-row gap-[10px]">
                         {[ReturnTypeEnum.EXCHANGE, ReturnTypeEnum.RETURN].map((item) => (
                             <Pressable key={item} accessibilityRole="radio" accessibilityState={{ checked: type === item }} onPress={() => setType(item)} className={cn("h-[44px] flex-1 items-center justify-center rounded-full border", type === item ? "border-brand bg-brand" : "border-outline")}>

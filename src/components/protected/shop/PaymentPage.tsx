@@ -43,21 +43,21 @@ export default function PaymentPage() {
         <ShopLayout>
             <ShopHeader title="결제" />
             {!pending ? (
-                <View className="items-center px-[24px] py-[64px]">
+                <View className="items-center px-[16px] py-[64px]">
                     <Text className="font-pretendard text-[13px] text-muted">결제할 주문이 없어요.</Text>
                     <Button size={ButtonSizeEnum.LARGE} onPress={() => router.replace(SHOP_ROUTE.cart)} className="mt-[24px]">장바구니로 가기</Button>
                 </View>
             ) : (
-                <ScrollView contentContainerClassName="px-[24px] pb-[48px] pt-[24px]">
-                    <View className="rounded-[28px] border border-outline px-[24px] py-[24px]">
-                        <Text accessibilityRole="header" className="mb-[4px] text-[18px] font-pretendard-bold text-[#284C45]">결제하기</Text>
+                <ScrollView contentContainerClassName="px-[16px] pb-[48px] pt-[24px]">
+                    <View className="rounded-[14px] border border-outline px-[16px] py-[24px]">
+                        <Text accessibilityRole="header" className="mb-[4px] text-[18px] font-pretendard-bold text-ink">결제하기</Text>
                         <Row label="주문 상품" value={pending.itemName} />
                         <Row label="받는 분" value={pending.order.recipientName} />
                         <Row label="배송지" value={pending.order.shippingAddress} />
                         <Row label="결제 수단" value={pending.methodLabel} />
                         <View className="mt-[20px] flex-row items-center justify-between border-t border-line-strong pt-[20px]">
                             <Text className="text-[13px] font-pretendard-bold text-ink">총 결제 금액</Text>
-                            <Text className="text-[26px] font-pretendard-extrabold text-brand">{formatWon(pending.amount)}</Text>
+                            <Text className="text-[20px] font-pretendard-extrabold text-brand">{formatWon(pending.amount)}</Text>
                         </View>
                     </View>
                     <Text className="font-pretendard mt-[16px] text-center text-[12px] text-muted">테스트 결제예요. 실제로 결제되지 않아요.</Text>

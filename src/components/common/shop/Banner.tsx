@@ -6,7 +6,7 @@ import ProductImage from "./ProductImage";
 
 // 배너 색: 배경, 작은 영문 글자, 제목·버튼 글자
 const TONE = {
-    [BennerToneEnum.YELLOW]: { box: "bg-[#FFE743]", eyebrow: "text-[#6C6A3D]", text: "text-[#1F2A27]", icon: "#1F2A27" },
+    [BennerToneEnum.YELLOW]: { box: "bg-[#FFEC6B]", eyebrow: "text-[#6C6A3D]", text: "text-[#1F2A27]", icon: "#1F2A27" },
     [BennerToneEnum.PURPLE]: { box: "bg-[#6D4FD9]", eyebrow: "text-white/80", text: "text-white", icon: "#FFFFFF" },
     [BennerToneEnum.MINT]: { box: "bg-brand", eyebrow: "text-white/80", text: "text-white", icon: "#FFFFFF" },
 };
@@ -25,7 +25,7 @@ export default function Banner({ tone, eyebrow, title, action, imageUri, onPress
     const style = TONE[tone];
 
     return (
-        <Pressable accessibilityRole="button" accessibilityLabel={title.replace("\n", " ")} onPress={onPress} className={cn("min-h-[168px] flex-row items-center rounded-[28px] px-[26px] py-[24px] active:opacity-90", style.box)}>
+        <Pressable accessibilityRole="button" accessibilityLabel={title.replace("\n", " ")} onPress={onPress} className={cn("min-h-[168px] flex-row items-center rounded-[14px] px-[26px] py-[24px] active:opacity-90", style.box)}>
             <View className="flex-1 pr-[12px]">
                 <Text className={cn("text-[10px] font-pretendard-semibold tracking-wide", style.eyebrow)}>{eyebrow}</Text>
                 <Text className={cn("mt-[10px] text-[20px] font-pretendard-bold leading-[27px]", style.text)}>{title}</Text>

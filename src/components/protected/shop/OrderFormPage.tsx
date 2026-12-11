@@ -92,13 +92,13 @@ export default function OrderFormPage() {
         <ShopLayout>
             <ShopHeader title="주문 / 결제" />
             <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
-                <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="px-[24px] pb-[48px] pt-[24px]">
-                    <Text accessibilityRole="header" className="text-[26px] font-pretendard-extrabold text-[#284C45]">주문서 작성</Text>
+                <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="px-[16px] pb-[48px] pt-[24px]">
+                    <Text accessibilityRole="header" className="text-[20px] font-pretendard-extrabold text-ink">주문서 작성</Text>
                     <Text className="font-pretendard mt-[10px] text-[12px] text-muted">설레는 첫 준비, 마지막으로 확인해 보세요.</Text>
                     <View className="mt-[24px]"><StepIndicator current={OrderStepEnum.FORM} /></View>
 
-                    <Text accessibilityRole="header" className="mb-[16px] mt-[48px] text-[18px] font-pretendard-bold text-[#284C45]">배송지 정보</Text>
-                    <View className="rounded-[28px] border border-outline px-[24px] pb-[20px] pt-[4px]">
+                    <Text accessibilityRole="header" className="mb-[16px] mt-[48px] text-[18px] font-pretendard-bold text-ink">배송지 정보</Text>
+                    <View className="rounded-[14px] border border-outline px-[16px] pb-[20px] pt-[4px]">
                         <Field label="받는 분" value={name} onChangeText={setName} />
                         <Field label="휴대폰 번호" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
                         <Field label="배송지" value={address} onChangeText={setAddress} multiline placeholder="(우편번호) 주소와 상세 주소" />
@@ -107,17 +107,17 @@ export default function OrderFormPage() {
                     </View>
 
                     <View className="mb-[16px] mt-[48px] flex-row items-end justify-between">
-                        <Text accessibilityRole="header" className="text-[18px] font-pretendard-bold text-[#284C45]">주문 상품</Text>
+                        <Text accessibilityRole="header" className="text-[18px] font-pretendard-bold text-ink">주문 상품</Text>
                         <Text className="font-pretendard text-[11px] text-muted">총 {orderItems.length}개</Text>
                     </View>
-                    <View className="rounded-[28px] border border-outline px-[16px]">
+                    <View className="rounded-[14px] border border-outline px-[16px]">
                         {orderItems.length === 0 && <Text className="font-pretendard py-[32px] text-center text-[13px] text-muted">주문할 상품이 없어요. 장바구니에서 다시 선택해 주세요.</Text>}
                         {orderItems.map(({ id, product, quantity, option }, index) => (
                             <View key={id} className={cn("flex-row gap-[16px] py-[20px]", index > 0 && "border-t border-line-strong")}>
                                 <ProductImage uri={product.imageUrl} alt={product.name} className="h-[70px] w-[70px] rounded-[12px]" />
                                 <View className="flex-1">
                                     <Text className="font-pretendard text-[10px] text-brand">{getCategoryLabel(product.category)}</Text>
-                                    <Text numberOfLines={1} className="mt-[2px] text-[13px] font-pretendard-bold text-[#284C45]">{product.name}</Text>
+                                    <Text numberOfLines={1} className="mt-[2px] text-[13px] font-pretendard-bold text-ink">{product.name}</Text>
                                     <Text className="font-pretendard mt-[2px] text-[11px] text-muted">{option ? `${option} · ` : ""}{quantity}개</Text>
                                     <Text className="mt-[6px] text-[14px] font-pretendard-bold text-ink">{formatWon(product.price * quantity)}</Text>
                                 </View>
@@ -125,8 +125,8 @@ export default function OrderFormPage() {
                         ))}
                     </View>
 
-                    <Text accessibilityRole="header" className="mb-[16px] mt-[48px] text-[18px] font-pretendard-bold text-[#284C45]">쿠폰</Text>
-                    <View className="rounded-[28px] border border-outline px-[24px] py-[20px]">
+                    <Text accessibilityRole="header" className="mb-[16px] mt-[48px] text-[18px] font-pretendard-bold text-ink">쿠폰</Text>
+                    <View className="rounded-[14px] border border-outline px-[16px] py-[20px]">
                         {usable.length === 0 && <Text className="font-pretendard py-[8px] text-[13px] text-muted">지금 사용할 수 있는 쿠폰이 없어요.</Text>}
                         {usable.map((item) => (
                             <Pressable key={item.id} accessibilityRole="radio" accessibilityState={{ checked: couponId === item.id }} onPress={() => setPickedCouponId(couponId === item.id ? null : item.id)} className={cn("mb-[10px] flex-row items-center justify-between rounded-[16px] px-[16px] py-[12px]", couponId === item.id ? "bg-[#E6F8F5]" : "bg-[#F5F8F7]")}>
@@ -136,7 +136,7 @@ export default function OrderFormPage() {
                         ))}
                     </View>
 
-                    <Text accessibilityRole="header" className="mb-[16px] mt-[48px] text-[18px] font-pretendard-bold text-[#284C45]">결제 수단</Text>
+                    <Text accessibilityRole="header" className="mb-[16px] mt-[48px] text-[18px] font-pretendard-bold text-ink">결제 수단</Text>
                     <PaymentSection value={method} onChange={setMethod} />
 
                     <View className="mt-[48px]"><PriceCard title="결제 금액" summary={summary} /></View>
