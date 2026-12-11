@@ -11,6 +11,8 @@ import { common, fonts, palette } from './symptomStyles';
 interface SymptomMonthSummaryProps {
     month: number;
     summary: SymptomSummaryResponseDTO | undefined;
+    /** 제목 아래 설명 */
+    caption?: string;
     /** 없으면 기록하기 버튼을 숨깁니다. */
     onRecord?: () => void;
 }
@@ -19,7 +21,7 @@ interface SymptomMonthSummaryProps {
 const RANK_OPACITY = [1, 0.65, 0.5, 0.4];
 
 /** "N월 증상 요약" 카드: 기록한 날, 평균 컨디션·강도, 자주 나타난 증상, 컨디션 분포 */
-export default function SymptomMonthSummary({ month, summary, onRecord }: SymptomMonthSummaryProps) {
+export default function SymptomMonthSummary({ month, summary, caption = '이번 달 기록을 모아서 보여드려요', onRecord }: SymptomMonthSummaryProps) {
     const recordedDays = summary?.recorded_days ?? 0;
     const averageCondition = summary?.average_condition ?? null;
     const averageIntensity = summary?.average_intensity ?? null;
@@ -32,7 +34,7 @@ export default function SymptomMonthSummary({ month, summary, onRecord }: Sympto
     return (
         <View style={common.card}>
             <Text style={common.sectionTitle}>{month}월 증상 요약</Text>
-            <Text style={common.caption}>이번 달 기록을 모아서 보여드려요</Text>
+            <Text style={common.caption}>{caption}</Text>
 
             {/* 노란색 요약 상자 */}
             <View style={styles.yellow}>

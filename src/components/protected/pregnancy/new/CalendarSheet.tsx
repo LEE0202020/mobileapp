@@ -11,6 +11,8 @@ interface CalendarSheetProps {
     selected: Date | null;
     /** 이 날짜 이후는 선택할 수 없습니다. 기본값은 오늘입니다. */
     maxDate?: Date;
+    /** 이 날짜 이전은 선택할 수 없습니다. 지정하지 않으면 제한이 없습니다. */
+    minDate?: Date;
     onSelect: (date: Date) => void;
     onClose: () => void;
 }
@@ -21,7 +23,7 @@ const sameDay = (a: Date, b: Date) =>
     a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
 /** 날짜를 고르는 하단 달력 시트 */
-export default function CalendarSheet({ visible, selected, maxDate = new Date(), onSelect, onClose }: CalendarSheetProps) {
+export default function CalendarSheet({ visible, selected, maxDate = new Date(), minDate, onSelect, onClose }: CalendarSheetProps) {
     const insets = useSafeAreaInsets();
     const base = selected ?? maxDate;
     const [view, setView] = useState({ year: base.getFullYear(), month: base.getMonth() });
@@ -34,6 +36,9 @@ export default function CalendarSheet({ visible, selected, maxDate = new Date(),
     ];
     const isLastMonth = view.year === maxDate.getFullYear() && view.month === maxDate.getMonth();
 
+    const isFirstMonth =
+        minDate !== undefined && view.year === minDate.getFullYear() && view.month === minDate.getMonth();
+
     const moveMonth = (delta: number) => {
         const next = new Date(view.year, view.month + delta, 1);
         setView({ year: next.getFullYear(), month: next.getMonth() });
@@ -45,6 +50,10 @@ export default function CalendarSheet({ visible, selected, maxDate = new Date(),
         return date.getTime() > limit.getTime();
     };
 
+    const isTooEarly = (day: number) =>
+        minDate !== undefined &&
+        new Date(view.year, view.month, day) < new Date(minDate.getFullYear(), minDate.getMonth(), minDate.getDate());
+
     return (
         <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
             <Pressable accessibilityLabel="달력 닫기" onPress={onClose} className="flex-1 bg-scrim" />
@@ -53,7 +62,12 @@ export default function CalendarSheet({ visible, selected, maxDate = new Date(),
                 style={{ paddingBottom: insets.bottom + 20 }}
             >
                 <View className="mb-[12px] flex-row items-center justify-between">
-                    <Pressable accessibilityLabel="이전 달" onPress={() => moveMonth(-1)} className="p-[8px]">
+                    <Pressable
+                        accessibilityLabel="이전 달"
+                        disabled={isFirstMonth}
+                        onPress={() => moveMonth(-1)}
+                        className={cn('p-[8px]', isFirstMonth && 'opacity-30')}
+                    >
                         <Ionicons name="chevron-back" size={20} color={colors.ink} />
                     </Pressable>
                     <Text className="font-pretendard-bold text-[17px] text-ink">
@@ -82,7 +96,7 @@ export default function CalendarSheet({ visible, selected, maxDate = new Date(),
                         if (day === null) return <View key={`blank-${index}`} className="h-[44px] w-[14.2857%]" />;
                         const date = new Date(view.year, view.month, day);
                         const on = selected !== null && sameDay(date, selected);
-                        const disabled = isFuture(day);
+                        const disabled = isFuture(day) || isTooEarly(day);
                         return (
                             <View key={day} className="h-[44px] w-[14.2857%] items-center justify-center">
                                 <Pressable

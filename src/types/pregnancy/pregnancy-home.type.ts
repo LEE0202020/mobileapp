@@ -17,6 +17,10 @@ export interface PregnancyHomeDTO {
     gestational_weeks: number;
     gestational_days: number;
     due_date: string;
+    /** 종료된 임신의 종료일(YYYY-MM-DD) */
+    ended_on?: string | null;
+    /** 종료된 임신의 마지막 일정 날짜(YYYY-MM-DD) */
+    last_schedule_date?: string | null;
     fetuses: FetusVO[];
     counts: {
         symptom_records: number;

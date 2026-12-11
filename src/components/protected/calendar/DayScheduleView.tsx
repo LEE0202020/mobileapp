@@ -8,7 +8,7 @@ import { getPregnancyHomeApi } from '@/api/pregnancies/pregnancy-home.api';
 import AppHeader from '@/components/common/AppHeader';
 import ErrorComponent from '@/components/common/ErrorComponent';
 import PullToRefresh from '@/components/common/PullToRefresh';
-import GuardianReadOnlyBanner from '@/components/protected/GuardianReadOnlyBanner';
+import ReadOnlyBanner from '@/components/protected/ReadOnlyBanner';
 import { useGuardianView } from '@/hooks/pregnancy/useGuardianView';
 import { formatGestation, getTodayKey, isDateKey, kstDateKey } from '@/lib/calendar/date';
 import { shouldRetry } from '@/lib/query';
@@ -45,7 +45,7 @@ export default function DayScheduleView({ pregnancyId, dateKey }: DayScheduleVie
         retry: false,
     });
 
-    const { guardian, canWrite } = useGuardianView(valid ? pregnancyId : undefined);
+    const { canWrite } = useGuardianView(valid ? pregnancyId : undefined);
     const openForm = (schedule: CalendarScheduleDTO | null) => {
         if (canWrite) setEditing(schedule);
     };
@@ -59,7 +59,7 @@ export default function DayScheduleView({ pregnancyId, dateKey }: DayScheduleVie
         <View className="flex-1 items-center bg-white">
             <View className="flex-1 bg-white" style={{ width: '100%', maxWidth: layout.maxWidth, paddingTop: insets.top }}>
                 <AppHeader title="일정 상세" />
-                {guardian && <GuardianReadOnlyBanner pregnancyId={pregnancyId} className="mx-[16px] mt-[12px]" />}
+                <ReadOnlyBanner pregnancyId={valid ? pregnancyId : undefined} className="mx-[16px] mt-[12px]" />
                 {valid ? (
                     <ScrollView
                         contentContainerStyle={{ padding: 16, paddingBottom: 40 + insets.bottom }}

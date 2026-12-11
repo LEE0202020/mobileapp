@@ -10,8 +10,7 @@ import AppHeader from '@/components/common/AppHeader';
 import ErrorComponent from '@/components/common/ErrorComponent';
 import Loading from '@/components/common/Loading';
 import PullToRefresh from '@/components/common/PullToRefresh';
-import GuardianReadOnlyBanner from '@/components/protected/GuardianReadOnlyBanner';
-import { useGuardianView } from '@/hooks/pregnancy/useGuardianView';
+import ReadOnlyBanner from '@/components/protected/ReadOnlyBanner';
 import { calendarDayHref, getTodayKey, isDateKey, kstDateKey, parseDateKey, shiftMonth } from '@/lib/calendar/date';
 import { shouldRetry } from '@/lib/query';
 import { colors, layout } from '@/styles/tokens';
@@ -66,8 +65,6 @@ export default function CalendarView({ pregnancyId, initialDate }: CalendarViewP
         for (const symptom of monthQuery.data?.symptom_records ?? []) add(symptom.date, 'symptom');
         return map;
     }, [monthSchedules, monthQuery.data]);
-
-    const { guardian } = useGuardianView(validId ? pregnancyId : undefined);
 
     // 이웃 달의 날짜를 고르면 그 달로 넘어갑니다.
     const selectDate = (dateKey: string) => {
@@ -188,7 +185,7 @@ export default function CalendarView({ pregnancyId, initialDate }: CalendarViewP
         <View className="flex-1 items-center bg-white">
             <View className="flex-1 bg-white" style={{ width: '100%', maxWidth: layout.maxWidth, paddingTop: insets.top }}>
                 <AppHeader title="캘린더" />
-                {guardian && <GuardianReadOnlyBanner pregnancyId={pregnancyId} className="mx-[16px] mt-[12px]" />}
+                <ReadOnlyBanner pregnancyId={validId ? pregnancyId : undefined} className="mx-[16px] mt-[12px]" />
                 {renderBody()}
             </View>
 
