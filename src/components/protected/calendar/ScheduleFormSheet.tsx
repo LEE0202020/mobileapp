@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 import {
     cancelCalendarVisitApi,
@@ -123,7 +123,12 @@ export default function ScheduleFormSheet({ pregnancyId, schedule, dateKey, gest
             if (Object.keys(payload).length === 0) return Promise.resolve(null);
             return updateCalendarScheduleApi(pregnancyId, schedule.id, payload);
         },
-        onSuccess: handleSuccess,
+        onSuccess: (result) => {
+            handleSuccess();
+            if (!schedule) Alert.alert('등록 완료', '일정을 등록했어요.');
+            // 바뀐 내용이 없으면 요청을 보내지 않으므로(result === null) 알림도 띄우지 않습니다.
+            else if (result !== null) Alert.alert('수정 완료', '일정을 수정했어요.');
+        },
         onError: (e) => setError(e.message),
     });
 

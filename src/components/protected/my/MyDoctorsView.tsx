@@ -199,7 +199,7 @@ export default function MyDoctorsView() {
                 <Avatar name={item.doctor_name} pending={isPending} />
                 <View className="flex-1">
                     <Text numberOfLines={1} className="font-pretendard-bold text-[14px] text-ink">
-                        {item.doctor_name} 원장
+                        {item.doctor_name}
                     </Text>
                     <Text numberOfLines={1} className="mt-[3px] font-pretendard text-[11px] text-muted">
                         {isPending
@@ -210,7 +210,7 @@ export default function MyDoctorsView() {
                 {!isPending && (
                     <Pressable
                         accessibilityRole="button"
-                        accessibilityLabel={`${item.doctor_name} 원장 연결 해제`}
+                        accessibilityLabel={`${item.doctor_name} 연결 해제`}
                         // 서버에 연결 해제 API 가 아직 없습니다.
                         onPress={() => showToast('연결 해제는 준비 중이에요.')}
                         className="h-[32px] justify-center rounded-full border border-[#F3C1C1] bg-surface px-[13px] active:bg-[#FFF2F2]"
@@ -327,7 +327,7 @@ export default function MyDoctorsView() {
                                 className={`flex-1 font-pretendard text-[14px] ${doctor ? 'text-ink' : 'text-placeholder'}`}
                             >
                                 {doctor
-                                    ? `${doctor.doctor_name} 원장`
+                                    ? doctor.doctor_name
                                     : !hospitalChosen
                                       ? '병원을 먼저 선택해 주세요'
                                       : doctors.isFetching
@@ -353,7 +353,7 @@ export default function MyDoctorsView() {
                                         className="border-b border-line px-[14px] py-[13px] active:bg-field"
                                     >
                                         <Text className={`font-pretendard text-[14px] ${doctor?.id === item.id ? 'text-brand-deep' : 'text-ink'}`}>
-                                            {item.doctor_name} 원장
+                                            {item.doctor_name}
                                         </Text>
                                     </Pressable>
                                 ))}
