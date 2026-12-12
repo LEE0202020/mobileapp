@@ -21,6 +21,8 @@ interface DayDetailCardProps {
     onRetry: () => void;
     onSelectSchedule: (schedule: CalendarScheduleDTO) => void;
     onAdd: () => void;
+    /** 오늘 이전 날짜에는 일정을 추가할 수 없어 버튼을 비활성화합니다. */
+    addDisabled?: boolean;
     /** 볼 수만 있는 경우 일정 추가 버튼을 숨깁니다. */
     readOnly?: boolean;
 }
@@ -87,6 +89,7 @@ export default function DayDetailCard({
     onRetry,
     onSelectSchedule,
     onAdd,
+    addDisabled = false,
     readOnly = false,
 }: DayDetailCardProps) {
     const base = `/pregnancies/${pregnancyId}`;
@@ -165,8 +168,10 @@ export default function DayDetailCard({
             {!readOnly && (
                 <Pressable
                     accessibilityRole="button"
+                    accessibilityState={{ disabled: addDisabled }}
+                    disabled={addDisabled}
                     onPress={onAdd}
-                    className="mt-[20px] h-[52px] flex-row items-center justify-center gap-[8px] rounded-full bg-brand active:opacity-80"
+                    className="mt-[20px] h-[52px] flex-row items-center justify-center gap-[8px] rounded-full bg-brand active:opacity-80 disabled:opacity-40"
                 >
                     <Ionicons name="create-outline" size={17} color="#FFFFFF" />
                     <Text className="font-pretendard-bold text-[16px] text-white">일정 추가</Text>

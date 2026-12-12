@@ -9,7 +9,6 @@ import {
     getNestepHospitals,
 } from "@/api/facilities/facilities.api";
 import AppHeader from "@/components/common/AppHeader";
-import BottomNavigation from "@/components/common/BottomNavigation";
 import FilterChip from "@/components/common/FilterChip";
 import PullToRefresh from '@/components/common/PullToRefresh';
 import FacilityDetailsCard from "@/components/protected/facilities/FacilityDetailsCard";
@@ -202,7 +201,6 @@ export default function FacilitiesScreen() {
 
                 <HelpBanner />
             </ScrollView>
-            <BottomNavigation />
         </SafeAreaView>
     );
 }

@@ -109,7 +109,7 @@ export function PrenatalRecordScreen({ pregnancyId, recordId }: { pregnancyId: s
             <View className={`${card} gap-3`}>
                 <Text accessibilityRole="header" className={heading}>{record.title}</Text>
                 <Text className={label}>{record.visit_date.slice(0, 4)}년 {formatDayTitle(record.visit_date)}</Text>
-                {([['진료기관', record.hospital_name], ['의료진', record.doctor_name], ['진료 과목', record.department]])
+                {([['진료기관', record.hospital_name], ['의료진', record.doctor_name]])
                     .filter(([, value]) => value?.trim()).map(([field, value]) =>
                         <View key={field} className="flex-row items-start gap-3 rounded-xl bg-mint px-3 py-2.5">
                             <Text className={`w-[74px] ${label}`}>{field}</Text>
@@ -140,7 +140,6 @@ export function PrenatalRecordScreen({ pregnancyId, recordId }: { pregnancyId: s
                     pathname: '/pregnancies/[pregnancyId]/calendar', params: { pregnancyId, date: kstDateKey(visit.scheduled_at) },
                 })} />
             </View>}
-            <Action text="전체 진료기록 보기" onPress={openList} />
         </>}
     </Frame>;
 }
