@@ -79,6 +79,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     const { method = 'GET', query, body, signal, timeoutMs = TIMEOUT_MS } = options;
     if (!BASE_URL) throw new ApiError('서버 주소(EXPO_PUBLIC_BACKEND_URL)가 설정되지 않았어요.');
 
+    // 외부 취소와 타임아웃을 같은 요청에 연결해 최초 호출과 인증 재시도를 한 제한 시간으로 묶습니다.
     const controller = new AbortController();
     const abort = () => controller.abort();
     const timer = setTimeout(abort, timeoutMs);

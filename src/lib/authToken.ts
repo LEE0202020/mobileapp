@@ -18,6 +18,7 @@ const storage = {
 export const getAccessToken = () => storage.get(ACCESS_TOKEN_KEY);
 export const getRefreshToken = () => storage.get(REFRESH_TOKEN_KEY);
 
+// 재발급 응답에 한 종류의 토큰만 포함되면 나머지 저장값은 유지합니다.
 export const saveTokens = async (tokens: { access_token?: string | null; refresh_token?: string | null }) => {
     if (tokens.access_token) await storage.set(ACCESS_TOKEN_KEY, tokens.access_token);
     if (tokens.refresh_token) await storage.set(REFRESH_TOKEN_KEY, tokens.refresh_token);
