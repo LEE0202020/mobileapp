@@ -124,6 +124,7 @@ export default function MyDoctorsView() {
 
     const matches = hospitalList.data ?? [];
 
+    // 의료진 조회는 검색어에 매칭된 목록이 아니라 사용자가 선택한 병원의 ID로 실행합니다.
     const doctors = useQuery({
         queryKey: ['my-doctors', hospital?.id],
         queryFn: ({ signal }) => getHospitalDoctorsApi(hospital!.id, signal),

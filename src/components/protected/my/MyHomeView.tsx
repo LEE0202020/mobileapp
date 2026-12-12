@@ -434,6 +434,7 @@ export default function MyHomeView({ pregnancyId: routePregnancyId }: { pregnanc
         retry: shouldRetry,
     });
 
+    // 조회 결과와 쓰기 권한은 별개입니다. 보호자도 같은 임신 홈을 볼 수 있습니다.
     const { canWrite, ended: ownEnded } = useGuardianView(pregnancyId);
 
     const registered = pregnancyId !== undefined;

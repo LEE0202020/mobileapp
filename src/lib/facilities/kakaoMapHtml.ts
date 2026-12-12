@@ -1,5 +1,6 @@
 import { colors } from "@/styles/tokens";
 
+// 네이티브 화면과 별도인 WebView 문서에서 카카오 지도 스크립트와 지도 상태를 관리합니다.
 export function createKakaoMapHtml(jsKey: string): string {
     const encodedKey = encodeURIComponent(jsKey);
 
