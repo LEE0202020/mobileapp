@@ -132,6 +132,7 @@ export default function ScheduleFormSheet({ pregnancyId, schedule, dateKey, gest
         onError: (e) => setError(e.message),
     });
 
+    // 방문 예약은 예약 상태를 취소하고, 산모 개인 일정은 일정 자체를 삭제합니다.
     const remove = useMutation({
         mutationFn: () =>
             schedule?.reservation_id
