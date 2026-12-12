@@ -78,6 +78,7 @@ export default function DayScheduleView({ pregnancyId, dateKey }: DayScheduleVie
                             readOnly={!canWrite}
                             onSelectSchedule={openForm}
                             onAdd={() => openForm(null)}
+                            addDisabled={dateKey < getTodayKey()}
                         />
                     </ScrollView>
                 ) : (

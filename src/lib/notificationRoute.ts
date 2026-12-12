@@ -4,6 +4,7 @@ import { calendarDayHref } from '@/lib/calendar/date';
 
 type NotificationDestination = { href: Href; queryKey?: readonly string[] };
 
+// 서버의 웹용 알림 링크에서 지원하는 경로만 추려 모바일 화면과 갱신할 쿼리에 대응시킵니다.
 export function notificationDestination(link: string | null): NotificationDestination | null {
     switch (link) {
         case '/my#guardian-requests':
