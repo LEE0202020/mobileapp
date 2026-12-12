@@ -16,14 +16,14 @@ const BABY_BEST_IDS = [10, 11, 13, 14, 15, 12];
 
 const isCategory = (value?: string): value is CategoryEnum => Object.values(CategoryEnum).includes(value as CategoryEnum);
 
-// 베이비샵 홈: 소개 → 분류 → 검색(고르면 상품 목록) → 인기 상품 → 이벤트
+// 베이비샵 홈: 소개 → 분류 → 검색 → 상품 목록(처음엔 전체) → 인기 상품 → 이벤트
 export default function ShopHomePage() {
     const params = useLocalSearchParams<{ category?: string; keyword?: string }>();
     const scrollRef = useRef<ScrollViewInstance>(null);
     const listY = useRef(0);
     const [searchText, setSearchText] = useState("");
     const [keyword, setKeyword] = useState("");
-    const [category, setCategory] = useState<CategoryEnum | null>(null); // null: 아직 고르지 않아 목록을 숨깁니다.
+    const [category, setCategory] = useState<CategoryEnum>(CategoryEnum.ALL); // 처음에는 전체 상품을 보여 줍니다.
 
     // 홈 데이터: 인기순 10개, 아기 베스트(전체 상품에서 고름), 선물 인기 1개(배너 사진용)
     const popular = useProducts({ sort: ProductSortEnum.POPULAR, limit: 10 });
@@ -72,7 +72,7 @@ export default function ShopHomePage() {
             <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled" contentContainerClassName="pb-[40px]">
                 <HomeHero />
 
-                <View className="mt-[32px] px-[16px]"><Category active={category ?? CategoryEnum.ALL} onSelect={pickCategory} /></View>
+                <View className="mt-[32px] px-[16px]"><Category active={category} onSelect={pickCategory} /></View>
 
                 {/* 검색창 */}
                 <View className="mx-[16px] mt-[28px] h-[46px] flex-row items-center rounded-full bg-[#F4F7F6] pl-[20px] pr-[16px]">
